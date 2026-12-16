@@ -1,0 +1,1209 @@
+{
+  "imoveis": [
+    {
+      "id": 1,
+      "codigo": "11",
+      "localizacao": "Urbano",
+      "situacao": "Alugado para terceiros",
+      "inscricaoMunicipal": "01.02.0345.0012.001",
+      "cep": "87000-101",
+      "logradouro": "Rua das Acácias",
+      "numero": "120",
+      "complemento": "Apto 52, Bloco B",
+      "bairro": "Jardim Primavera",
+      "cidade": "Maringá",
+      "uf": "PR",
+      "areaTotal": 98.5,
+      "unidadeArea": "m²",
+      "areaConstruida": 72.3,
+      "registrado": "Sim",
+      "matricula": "45.871",
+      "cartorio": "2º Ofício de Registro de Imóveis de Maringá (fictício)",
+      "dataAquisicao": "2019-05-14",
+      "valorAquisicao": 385000,
+      "formaAquisicao": "Escritura",
+      "observacoes": ""
+    },
+    {
+      "id": 2,
+      "codigo": "12",
+      "localizacao": "Urbano",
+      "situacao": "Alugado para terceiros",
+      "inscricaoMunicipal": "01.04.0712.0003.000",
+      "cep": "87000-202",
+      "logradouro": "Rua Ipê Amarelo",
+      "numero": "455",
+      "complemento": "",
+      "bairro": "Vila Esperança",
+      "cidade": "Maringá",
+      "uf": "PR",
+      "areaTotal": 300,
+      "unidadeArea": "m²",
+      "areaConstruida": 160,
+      "registrado": "Sim",
+      "matricula": "38.204",
+      "cartorio": "1º Ofício de Registro de Imóveis de Maringá (fictício)",
+      "dataAquisicao": "2017-09-02",
+      "valorAquisicao": 420000,
+      "formaAquisicao": "Escritura",
+      "observacoes": ""
+    },
+    {
+      "id": 3,
+      "codigo": "13",
+      "localizacao": "Urbano",
+      "situacao": "Em aquisição",
+      "inscricaoMunicipal": "01.07.1180.0004.000",
+      "cep": "87100-303",
+      "logradouro": "Rua Projetada B",
+      "numero": "s/n",
+      "complemento": "Lote 14, Quadra 7",
+      "bairro": "Residencial Bela Vista",
+      "cidade": "Sarandi",
+      "uf": "PR",
+      "areaTotal": 450,
+      "unidadeArea": "m²",
+      "registrado": "Não",
+      "dataAquisicao": "2025-03-10",
+      "valorAquisicao": 180000,
+      "formaAquisicao": "Contrato de compra e venda",
+      "observacoes": "Escritura aguardando a conclusão do inventário do vendedor."
+    },
+    {
+      "id": 4,
+      "codigo": "14",
+      "localizacao": "Rural",
+      "situacao": "Em aquisição",
+      "cibNirf": "9.876.543-2",
+      "incraCcir": "950.123.456.789-0",
+      "cep": "87200-000",
+      "logradouro": "Estrada Rural Água Limpa",
+      "numero": "km 8",
+      "complemento": "",
+      "bairro": "Zona Rural",
+      "cidade": "Cianorte",
+      "uf": "PR",
+      "areaTotal": 24.2,
+      "unidadeArea": "ha",
+      "registrado": "Não",
+      "dataAquisicao": "2026-02-01",
+      "valorAquisicao": 650000,
+      "formaAquisicao": "Contrato de compra e venda",
+      "observacoes": "Regularização do georreferenciamento em andamento."
+    },
+    {
+      "id": 5,
+      "codigo": "15",
+      "localizacao": "Urbano",
+      "situacao": "Próprio",
+      "inscricaoMunicipal": "01.01.0099.0803.015",
+      "cep": "87000-505",
+      "logradouro": "Avenida Central",
+      "numero": "1500",
+      "complemento": "Sala 803",
+      "bairro": "Centro",
+      "cidade": "Maringá",
+      "uf": "PR",
+      "areaTotal": 62,
+      "unidadeArea": "m²",
+      "areaConstruida": 48,
+      "registrado": "Sim",
+      "matricula": "52.330",
+      "cartorio": "2º Ofício de Registro de Imóveis de Maringá (fictício)",
+      "dataAquisicao": "2021-07-20",
+      "valorAquisicao": 220000,
+      "formaAquisicao": "Contrato de compra e venda",
+      "observacoes": "Sala usada como escritório da empresa."
+    },
+    {
+      "id": 6,
+      "codigo": "03",
+      "localizacao": "Urbano",
+      "situacao": "Alugado para terceiros",
+      "inscricaoMunicipal": "02.03.0450.0001.000",
+      "cep": "87140-606",
+      "logradouro": "Rua dos Industriários",
+      "numero": "890",
+      "complemento": "",
+      "bairro": "Parque Industrial",
+      "cidade": "Paiçandu",
+      "uf": "PR",
+      "areaTotal": 1200,
+      "unidadeArea": "m²",
+      "areaConstruida": 800,
+      "registrado": "Sim",
+      "matricula": "19.554",
+      "cartorio": "Registro de Imóveis de Paiçandu (fictício)",
+      "dataAquisicao": "2022-03-15",
+      "valorAquisicao": 950000,
+      "formaAquisicao": "Contrato de compra e venda",
+      "observacoes": ""
+    },
+    {
+      "id": 7,
+      "codigo": "18",
+      "localizacao": "Urbano",
+      "situacao": "Vendido",
+      "inscricaoMunicipal": "01.07.0021.0077.002",
+      "cep": "87100-707",
+      "logradouro": "Rua do Comércio",
+      "numero": "77",
+      "complemento": "Loja 2",
+      "bairro": "Centro",
+      "cidade": "Sarandi",
+      "uf": "PR",
+      "areaTotal": 85,
+      "unidadeArea": "m²",
+      "areaConstruida": 85,
+      "registrado": "Sim",
+      "matricula": "27.910",
+      "cartorio": "Registro de Imóveis de Sarandi (fictício)",
+      "dataAquisicao": "2018-11-05",
+      "valorAquisicao": 260000,
+      "formaAquisicao": "Escritura",
+      "observacoes": "Vendida por contrato particular em 08/2026; escritura para o comprador após a quitação."
+    },
+    {
+      "id": 8,
+      "codigo": "02",
+      "localizacao": "Urbano",
+      "situacao": "Alugado para terceiros",
+      "inscricaoMunicipal": "01.05.0230.0001.000",
+      "cep": "87000-808",
+      "logradouro": "Avenida das Indústrias",
+      "numero": "2300",
+      "complemento": "",
+      "bairro": "Zona 5",
+      "cidade": "Maringá",
+      "uf": "PR",
+      "areaTotal": 600,
+      "unidadeArea": "m²",
+      "areaConstruida": 1100,
+      "registrado": "Sim",
+      "matricula": "33.118",
+      "cartorio": "1º Ofício de Registro de Imóveis de Maringá (fictício)",
+      "dataAquisicao": "2016-04-18",
+      "valorAquisicao": 1350000,
+      "formaAquisicao": "Escritura",
+      "observacoes": "Prédio de 3 pavimentos."
+    }
+  ],
+  "moveis": [
+    {
+      "id": 1,
+      "codigo": "01",
+      "descricao": "Automóvel Toyota Corolla XEi",
+      "marca": "Toyota",
+      "modelo": "Corolla XEi 2.0",
+      "ano": 2021,
+      "placa": "ABC1D23",
+      "renavam": "01234567890",
+      "dataAquisicao": "2021-08-10",
+      "valorAquisicao": 128000,
+      "situacao": "Ativo",
+      "observacoes": ""
+    },
+    {
+      "id": 2,
+      "codigo": "01",
+      "descricao": "Caminhonete Ford Ranger XLS",
+      "marca": "Ford",
+      "modelo": "Ranger XLS 2.2 Diesel",
+      "ano": 2019,
+      "placa": "QWE4R56",
+      "renavam": "09876543210",
+      "dataAquisicao": "2019-10-03",
+      "valorAquisicao": 155000,
+      "situacao": "Ativo",
+      "observacoes": "Usada nas visitas aos imóveis e na área rural."
+    },
+    {
+      "id": 3,
+      "codigo": "01",
+      "descricao": "Motocicleta Honda CG 160",
+      "marca": "Honda",
+      "modelo": "CG 160 Fan",
+      "ano": 2022,
+      "placa": "MOT2A34",
+      "renavam": "11223344556",
+      "dataAquisicao": "2022-02-15",
+      "valorAquisicao": 14500,
+      "situacao": "Ativo",
+      "observacoes": ""
+    },
+    {
+      "id": 4,
+      "codigo": "01",
+      "descricao": "Caminhão Volkswagen Delivery 9.170",
+      "marca": "Volkswagen",
+      "modelo": "Delivery 9.170",
+      "ano": 2015,
+      "placa": "CAM5B67",
+      "renavam": "66554433221",
+      "dataAquisicao": "2015-06-01",
+      "valorAquisicao": 145000,
+      "situacao": "Vendido",
+      "observacoes": "Vendido em 03/2025."
+    },
+    {
+      "id": 5,
+      "codigo": "06",
+      "descricao": "Gerador de energia a diesel 50 kVA",
+      "dataAquisicao": "2023-04-12",
+      "valorAquisicao": 42000,
+      "situacao": "Ativo",
+      "observacoes": "Fica no galpão de Paiçandu."
+    },
+    {
+      "id": 6,
+      "codigo": "06",
+      "descricao": "Mobiliário e equipamentos do escritório (Sala 803)",
+      "dataAquisicao": "2021-08-01",
+      "valorAquisicao": 35000,
+      "situacao": "Ativo",
+      "observacoes": ""
+    }
+  ],
+  "locacoes": [
+    {
+      "id": 1,
+      "tipo": "Proprietário",
+      "imovelId": 1,
+      "parteNome": "Mariana Duarte Lopes",
+      "parteDocumento": "111.222.333-44",
+      "parteTelefone": "(44) 99800-1111",
+      "parteEmail": "mariana.lopes@exemplo.com",
+      "valorAluguel": 2300,
+      "diaVencimento": 10,
+      "dataInicio": "2024-02-01",
+      "dataFim": "2027-01-31",
+      "indiceReajuste": "IGP-M",
+      "situacao": "Ativo",
+      "observacoes": ""
+    },
+    {
+      "id": 2,
+      "tipo": "Proprietário",
+      "imovelId": 2,
+      "parteNome": "Roberto Antunes Farias",
+      "parteDocumento": "222.333.444-55",
+      "parteTelefone": "(44) 99800-2222",
+      "parteEmail": "roberto.farias@exemplo.com",
+      "valorAluguel": 2800,
+      "diaVencimento": 5,
+      "dataInicio": "2025-09-01",
+      "dataFim": "2027-08-31",
+      "indiceReajuste": "IPCA",
+      "situacao": "Ativo",
+      "observacoes": ""
+    },
+    {
+      "id": 3,
+      "tipo": "Proprietário",
+      "imovelId": 6,
+      "parteNome": "Logística Rápida Exemplo Ltda",
+      "parteDocumento": "11.222.333/0001-44",
+      "parteTelefone": "(44) 3000-3333",
+      "parteEmail": "contato@logisticaexemplo.com",
+      "valorAluguel": 12500,
+      "diaVencimento": 15,
+      "dataInicio": "2022-05-01",
+      "dataFim": "2027-02-10",
+      "indiceReajuste": "IGP-M",
+      "situacao": "Ativo",
+      "observacoes": ""
+    },
+    {
+      "id": 4,
+      "tipo": "Proprietário",
+      "imovelId": 8,
+      "parteNome": "Clínica Saúde Viva Exemplo S/S",
+      "parteDocumento": "22.333.444/0001-55",
+      "parteTelefone": "(44) 3000-4444",
+      "parteEmail": "adm@saudevivaexemplo.com",
+      "valorAluguel": 18000,
+      "diaVencimento": 20,
+      "dataInicio": "2021-12-01",
+      "dataFim": "2026-12-31",
+      "indiceReajuste": "IPCA",
+      "situacao": "Ativo",
+      "observacoes": "Inquilino sinalizou interesse em renovar por mais 36 meses."
+    },
+    {
+      "id": 5,
+      "tipo": "Proprietário",
+      "imovelId": 5,
+      "parteNome": "Contadores Associados Exemplo Ltda",
+      "parteDocumento": "33.444.555/0001-66",
+      "parteTelefone": "(44) 3000-5555",
+      "parteEmail": "contato@contadoresexemplo.com",
+      "valorAluguel": 1900,
+      "diaVencimento": 10,
+      "dataInicio": "2022-01-01",
+      "dataFim": "2024-12-31",
+      "indiceReajuste": "IGP-M",
+      "situacao": "Encerrado",
+      "observacoes": "Sala desocupada; passou a ser o escritório da empresa."
+    },
+    {
+      "id": 6,
+      "tipo": "Terceiros",
+      "imovelNaoCadastrado": true,
+      "enderecoImovel": "Rua das Palmeiras, 310 – Barracão 3 – Zona 7 – Maringá/PR",
+      "parteNome": "José Carlos Pereira Neto",
+      "parteDocumento": "444.555.666-77",
+      "parteTelefone": "(44) 99800-4444",
+      "parteEmail": "jose.neto@exemplo.com",
+      "valorAluguel": 3500,
+      "diaVencimento": 5,
+      "dataInicio": "2025-07-01",
+      "dataFim": "2027-06-30",
+      "indiceReajuste": "IGP-M",
+      "situacao": "Ativo",
+      "observacoes": "Depósito para materiais de manutenção."
+    },
+    {
+      "id": 7,
+      "tipo": "Terceiros",
+      "imovelNaoCadastrado": true,
+      "enderecoImovel": "Rua Tiradentes, 45 – Sala 2 – Centro – Sarandi/PR",
+      "parteNome": "Imobiliária Horizonte Exemplo Ltda",
+      "parteDocumento": "44.555.666/0001-77",
+      "parteTelefone": "(44) 3000-7777",
+      "parteEmail": "locacao@horizonteexemplo.com",
+      "valorAluguel": 1200,
+      "diaVencimento": 10,
+      "dataInicio": "2023-01-01",
+      "dataFim": "2024-06-30",
+      "indiceReajuste": "",
+      "situacao": "Encerrado",
+      "observacoes": "Antigo escritório, antes da mudança para a Sala 803."
+    }
+  ],
+  "compras": [
+    {
+      "id": 1,
+      "tipo": "Compra",
+      "imovelId": 3,
+      "parteNome": "Espólio de Antônio Ribeiro (fictício)",
+      "parteDocumento": "555.666.777-88",
+      "valorTotal": 180000,
+      "dataContrato": "2025-03-10",
+      "entradaValor": 40000,
+      "entradaData": "2025-03-10",
+      "parcelas": [
+        {
+          "numero": 1,
+          "vencimento": "2025-06-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 2,
+          "vencimento": "2025-07-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 3,
+          "vencimento": "2025-08-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 4,
+          "vencimento": "2025-09-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 5,
+          "vencimento": "2025-10-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 6,
+          "vencimento": "2025-11-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 7,
+          "vencimento": "2025-12-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 8,
+          "vencimento": "2026-01-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 9,
+          "vencimento": "2026-02-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 10,
+          "vencimento": "2026-03-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 11,
+          "vencimento": "2026-04-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 12,
+          "vencimento": "2026-05-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 13,
+          "vencimento": "2026-06-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 14,
+          "vencimento": "2026-07-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 15,
+          "vencimento": "2026-08-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 16,
+          "vencimento": "2026-09-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 17,
+          "vencimento": "2026-10-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 18,
+          "vencimento": "2026-11-10",
+          "valor": 7000,
+          "pago": true
+        },
+        {
+          "numero": 19,
+          "vencimento": "2026-12-10",
+          "valor": 7000,
+          "pago": false
+        },
+        {
+          "numero": 20,
+          "vencimento": "2027-01-10",
+          "valor": 7000,
+          "pago": false
+        }
+      ],
+      "situacaoEscritura": "Pendente – inventário",
+      "observacoes": "Escritura só pode ser lavrada após a partilha do inventário."
+    },
+    {
+      "id": 2,
+      "tipo": "Compra",
+      "imovelId": 4,
+      "parteNome": "Sebastião Moreira Campos",
+      "parteDocumento": "666.777.888-99",
+      "valorTotal": 650000,
+      "dataContrato": "2026-02-01",
+      "entradaValor": 150000,
+      "entradaData": "2026-02-01",
+      "parcelas": [
+        {
+          "numero": 1,
+          "vencimento": "2026-03-01",
+          "valor": 25000,
+          "pago": true
+        },
+        {
+          "numero": 2,
+          "vencimento": "2026-04-01",
+          "valor": 25000,
+          "pago": true
+        },
+        {
+          "numero": 3,
+          "vencimento": "2026-05-01",
+          "valor": 25000,
+          "pago": true
+        },
+        {
+          "numero": 4,
+          "vencimento": "2026-06-01",
+          "valor": 25000,
+          "pago": true
+        },
+        {
+          "numero": 5,
+          "vencimento": "2026-07-01",
+          "valor": 25000,
+          "pago": true
+        },
+        {
+          "numero": 6,
+          "vencimento": "2026-08-01",
+          "valor": 25000,
+          "pago": true
+        },
+        {
+          "numero": 7,
+          "vencimento": "2026-09-01",
+          "valor": 25000,
+          "pago": true
+        },
+        {
+          "numero": 8,
+          "vencimento": "2026-10-01",
+          "valor": 25000,
+          "pago": true
+        },
+        {
+          "numero": 9,
+          "vencimento": "2026-11-01",
+          "valor": 25000,
+          "pago": true
+        },
+        {
+          "numero": 10,
+          "vencimento": "2026-12-01",
+          "valor": 25000,
+          "pago": true
+        },
+        {
+          "numero": 11,
+          "vencimento": "2027-01-01",
+          "valor": 25000,
+          "pago": false
+        },
+        {
+          "numero": 12,
+          "vencimento": "2027-02-01",
+          "valor": 25000,
+          "pago": false
+        },
+        {
+          "numero": 13,
+          "vencimento": "2027-03-01",
+          "valor": 25000,
+          "pago": false
+        },
+        {
+          "numero": 14,
+          "vencimento": "2027-04-01",
+          "valor": 25000,
+          "pago": false
+        },
+        {
+          "numero": 15,
+          "vencimento": "2027-05-01",
+          "valor": 25000,
+          "pago": false
+        },
+        {
+          "numero": 16,
+          "vencimento": "2027-06-01",
+          "valor": 25000,
+          "pago": false
+        },
+        {
+          "numero": 17,
+          "vencimento": "2027-07-01",
+          "valor": 25000,
+          "pago": false
+        },
+        {
+          "numero": 18,
+          "vencimento": "2027-08-01",
+          "valor": 25000,
+          "pago": false
+        },
+        {
+          "numero": 19,
+          "vencimento": "2027-09-01",
+          "valor": 25000,
+          "pago": false
+        },
+        {
+          "numero": 20,
+          "vencimento": "2027-10-01",
+          "valor": 25000,
+          "pago": false
+        }
+      ],
+      "situacaoEscritura": "Pendente – regularização",
+      "observacoes": "Aguardando georreferenciamento e atualização do CCIR."
+    },
+    {
+      "id": 3,
+      "tipo": "Compra",
+      "imovelId": 5,
+      "parteNome": "Construtora Exemplo Ltda",
+      "parteDocumento": "55.666.777/0001-88",
+      "valorTotal": 220000,
+      "dataContrato": "2021-07-20",
+      "entradaValor": 60000,
+      "entradaData": "2021-07-20",
+      "parcelas": [
+        {
+          "numero": 1,
+          "vencimento": "2021-08-20",
+          "valor": 40000,
+          "pago": true
+        },
+        {
+          "numero": 2,
+          "vencimento": "2021-09-20",
+          "valor": 40000,
+          "pago": true
+        },
+        {
+          "numero": 3,
+          "vencimento": "2021-10-20",
+          "valor": 40000,
+          "pago": true
+        },
+        {
+          "numero": 4,
+          "vencimento": "2021-11-20",
+          "valor": 40000,
+          "pago": true
+        }
+      ],
+      "situacaoEscritura": "Escriturado",
+      "observacoes": "Escritura lavrada em 01/2022."
+    },
+    {
+      "id": 4,
+      "tipo": "Venda",
+      "imovelId": 7,
+      "parteNome": "Patrícia Gomes Almeida",
+      "parteDocumento": "777.888.999-00",
+      "valorTotal": 310000,
+      "dataContrato": "2026-08-15",
+      "entradaValor": 100000,
+      "entradaData": "2026-08-15",
+      "parcelas": [
+        {
+          "numero": 1,
+          "vencimento": "2026-09-15",
+          "valor": 35000,
+          "pago": true
+        },
+        {
+          "numero": 2,
+          "vencimento": "2026-10-15",
+          "valor": 35000,
+          "pago": true
+        },
+        {
+          "numero": 3,
+          "vencimento": "2026-11-15",
+          "valor": 35000,
+          "pago": true
+        },
+        {
+          "numero": 4,
+          "vencimento": "2026-12-15",
+          "valor": 35000,
+          "pago": false
+        },
+        {
+          "numero": 5,
+          "vencimento": "2027-01-15",
+          "valor": 35000,
+          "pago": false
+        },
+        {
+          "numero": 6,
+          "vencimento": "2027-02-15",
+          "valor": 35000,
+          "pago": false
+        }
+      ],
+      "situacaoEscritura": "Pendente – outros",
+      "observacoes": "Escritura para a compradora será lavrada após a quitação."
+    },
+    {
+      "id": 5,
+      "tipo": "Compra",
+      "imovelId": 6,
+      "parteNome": "Indústria Metalúrgica Exemplo S/A",
+      "parteDocumento": "66.777.888/0001-99",
+      "valorTotal": 950000,
+      "dataContrato": "2022-03-15",
+      "entradaValor": 350000,
+      "entradaData": "2022-03-15",
+      "parcelas": [
+        {
+          "numero": 1,
+          "vencimento": "2022-04-15",
+          "valor": 50000,
+          "pago": true
+        },
+        {
+          "numero": 2,
+          "vencimento": "2022-05-15",
+          "valor": 50000,
+          "pago": true
+        },
+        {
+          "numero": 3,
+          "vencimento": "2022-06-15",
+          "valor": 50000,
+          "pago": true
+        },
+        {
+          "numero": 4,
+          "vencimento": "2022-07-15",
+          "valor": 50000,
+          "pago": true
+        },
+        {
+          "numero": 5,
+          "vencimento": "2022-08-15",
+          "valor": 50000,
+          "pago": true
+        },
+        {
+          "numero": 6,
+          "vencimento": "2022-09-15",
+          "valor": 50000,
+          "pago": true
+        },
+        {
+          "numero": 7,
+          "vencimento": "2022-10-15",
+          "valor": 50000,
+          "pago": true
+        },
+        {
+          "numero": 8,
+          "vencimento": "2022-11-15",
+          "valor": 50000,
+          "pago": true
+        },
+        {
+          "numero": 9,
+          "vencimento": "2022-12-15",
+          "valor": 50000,
+          "pago": true
+        },
+        {
+          "numero": 10,
+          "vencimento": "2023-01-15",
+          "valor": 50000,
+          "pago": true
+        },
+        {
+          "numero": 11,
+          "vencimento": "2023-02-15",
+          "valor": 50000,
+          "pago": true
+        },
+        {
+          "numero": 12,
+          "vencimento": "2023-03-15",
+          "valor": 50000,
+          "pago": true
+        }
+      ],
+      "situacaoEscritura": "Escriturado",
+      "observacoes": ""
+    }
+  ],
+  "manutencoes": [
+    {
+      "id": 1,
+      "imovelId": 1,
+      "data": "2026-11-05",
+      "descricao": "Troca do chuveiro e revisão elétrica do banheiro",
+      "prestador": "Elétrica Silva (fictício)",
+      "valor": 480,
+      "situacao": "Concluída"
+    },
+    {
+      "id": 2,
+      "imovelId": 2,
+      "data": "2026-12-03",
+      "descricao": "Pintura externa da fachada",
+      "prestador": "Pinturas Bom Acabamento (fictício)",
+      "valor": 6800,
+      "situacao": "Pendente"
+    },
+    {
+      "id": 3,
+      "imovelId": 6,
+      "data": "2026-10-18",
+      "descricao": "Reparo de calhas e do telhado do galpão",
+      "prestador": "Telhados Sul (fictício)",
+      "valor": 12400,
+      "situacao": "Concluída"
+    },
+    {
+      "id": 4,
+      "imovelId": 8,
+      "data": "2026-12-10",
+      "descricao": "Manutenção preventiva do elevador",
+      "prestador": "Elevadores Exemplo Ltda",
+      "valor": 1350,
+      "situacao": "Concluída"
+    },
+    {
+      "id": 5,
+      "imovelId": 5,
+      "data": "2026-12-20",
+      "descricao": "Instalação de ar-condicionado na Sala 803",
+      "prestador": "Climatiza Exemplo",
+      "valor": 3900,
+      "situacao": "Pendente"
+    },
+    {
+      "id": 6,
+      "imovelId": 4,
+      "data": "2026-09-12",
+      "descricao": "Conserto de cerca e porteira",
+      "prestador": "Cercas Valdir (fictício)",
+      "valor": 2150,
+      "situacao": "Concluída"
+    }
+  ],
+  "lancamentos": [
+    {
+      "id": 1,
+      "tipo": "Entrada",
+      "data": "2026-11-05",
+      "valor": 2800,
+      "descricao": "Aluguel nov/2026 – Casa Rua Ipê Amarelo",
+      "categoria": "Aluguel recebido",
+      "imovelId": 2,
+      "contrato": "locacoes:2",
+      "observacoes": ""
+    },
+    {
+      "id": 2,
+      "tipo": "Entrada",
+      "data": "2026-11-10",
+      "valor": 2300,
+      "descricao": "Aluguel nov/2026 – Apto Rua das Acácias",
+      "categoria": "Aluguel recebido",
+      "imovelId": 1,
+      "contrato": "locacoes:1",
+      "observacoes": ""
+    },
+    {
+      "id": 3,
+      "tipo": "Entrada",
+      "data": "2026-11-16",
+      "valor": 12500,
+      "descricao": "Aluguel nov/2026 – Galpão Paiçandu",
+      "categoria": "Aluguel recebido",
+      "imovelId": 6,
+      "contrato": "locacoes:3",
+      "observacoes": ""
+    },
+    {
+      "id": 4,
+      "tipo": "Entrada",
+      "data": "2026-11-20",
+      "valor": 18000,
+      "descricao": "Aluguel nov/2026 – Prédio Av. das Indústrias",
+      "categoria": "Aluguel recebido",
+      "imovelId": 8,
+      "contrato": "locacoes:4",
+      "observacoes": ""
+    },
+    {
+      "id": 5,
+      "tipo": "Saída",
+      "data": "2026-11-05",
+      "valor": 3500,
+      "descricao": "Aluguel nov/2026 – Depósito Rua das Palmeiras",
+      "categoria": "Aluguel pago",
+      "imovelId": null,
+      "contrato": "locacoes:6",
+      "observacoes": ""
+    },
+    {
+      "id": 6,
+      "tipo": "Saída",
+      "data": "2026-11-10",
+      "valor": 7000,
+      "descricao": "Parcela 18/20 – Terreno em Sarandi",
+      "categoria": "Parcela de compra de imóvel",
+      "imovelId": 3,
+      "contrato": "compras:1",
+      "observacoes": ""
+    },
+    {
+      "id": 7,
+      "tipo": "Saída",
+      "data": "2026-11-03",
+      "valor": 25000,
+      "descricao": "Parcela 9/20 – Terra nua em Cianorte",
+      "categoria": "Parcela de compra de imóvel",
+      "imovelId": 4,
+      "contrato": "compras:2",
+      "observacoes": ""
+    },
+    {
+      "id": 8,
+      "tipo": "Entrada",
+      "data": "2026-11-16",
+      "valor": 35000,
+      "descricao": "Parcela 3/6 – Venda da loja Rua do Comércio",
+      "categoria": "Venda de imóvel",
+      "imovelId": 7,
+      "contrato": "compras:4",
+      "observacoes": ""
+    },
+    {
+      "id": 9,
+      "tipo": "Saída",
+      "data": "2026-11-06",
+      "valor": 480,
+      "descricao": "Troca do chuveiro – Apto Rua das Acácias",
+      "categoria": "Manutenção",
+      "imovelId": 1,
+      "contrato": null,
+      "observacoes": ""
+    },
+    {
+      "id": 10,
+      "tipo": "Saída",
+      "data": "2026-11-12",
+      "valor": 1450,
+      "descricao": "Honorários contábeis nov/2026",
+      "categoria": "Contabilidade",
+      "imovelId": null,
+      "contrato": null,
+      "observacoes": ""
+    },
+    {
+      "id": 11,
+      "tipo": "Saída",
+      "data": "2026-11-18",
+      "valor": 312.45,
+      "descricao": "Energia elétrica nov/2026 – Sala 803",
+      "categoria": "Energia",
+      "imovelId": 5,
+      "contrato": null,
+      "observacoes": ""
+    },
+    {
+      "id": 12,
+      "tipo": "Saída",
+      "data": "2026-11-18",
+      "valor": 98.7,
+      "descricao": "Água nov/2026 – Sala 803",
+      "categoria": "Água",
+      "imovelId": 5,
+      "contrato": null,
+      "observacoes": ""
+    },
+    {
+      "id": 13,
+      "tipo": "Entrada",
+      "data": "2026-12-01",
+      "valor": 50000,
+      "descricao": "Aporte do sócio para pagamento de parcelas",
+      "categoria": "Aporte do sócio",
+      "imovelId": null,
+      "contrato": null,
+      "observacoes": ""
+    },
+    {
+      "id": 14,
+      "tipo": "Saída",
+      "data": "2026-12-01",
+      "valor": 25000,
+      "descricao": "Parcela 10/20 – Terra nua em Cianorte",
+      "categoria": "Parcela de compra de imóvel",
+      "imovelId": 4,
+      "contrato": "compras:2",
+      "observacoes": ""
+    },
+    {
+      "id": 15,
+      "tipo": "Entrada",
+      "data": "2026-12-05",
+      "valor": 2800,
+      "descricao": "Aluguel dez/2026 – Casa Rua Ipê Amarelo",
+      "categoria": "Aluguel recebido",
+      "imovelId": 2,
+      "contrato": "locacoes:2",
+      "observacoes": ""
+    },
+    {
+      "id": 16,
+      "tipo": "Saída",
+      "data": "2026-12-05",
+      "valor": 3500,
+      "descricao": "Aluguel dez/2026 – Depósito Rua das Palmeiras",
+      "categoria": "Aluguel pago",
+      "imovelId": null,
+      "contrato": "locacoes:6",
+      "observacoes": ""
+    },
+    {
+      "id": 17,
+      "tipo": "Saída",
+      "data": "2026-12-08",
+      "valor": 185.3,
+      "descricao": "Taxa de emissão de certidões no cartório",
+      "categoria": "Taxas",
+      "imovelId": 3,
+      "contrato": null,
+      "observacoes": ""
+    },
+    {
+      "id": 18,
+      "tipo": "Entrada",
+      "data": "2026-12-10",
+      "valor": 2300,
+      "descricao": "Aluguel dez/2026 – Apto Rua das Acácias",
+      "categoria": "Aluguel recebido",
+      "imovelId": 1,
+      "contrato": "locacoes:1",
+      "observacoes": ""
+    },
+    {
+      "id": 19,
+      "tipo": "Saída",
+      "data": "2026-12-10",
+      "valor": 1450,
+      "descricao": "Honorários contábeis dez/2026",
+      "categoria": "Contabilidade",
+      "imovelId": null,
+      "contrato": null,
+      "observacoes": ""
+    },
+    {
+      "id": 20,
+      "tipo": "Saída",
+      "data": "2026-12-11",
+      "valor": 1350,
+      "descricao": "Manutenção preventiva do elevador",
+      "categoria": "Manutenção",
+      "imovelId": 8,
+      "contrato": null,
+      "observacoes": ""
+    },
+    {
+      "id": 21,
+      "tipo": "Saída",
+      "data": "2026-12-12",
+      "valor": 640,
+      "descricao": "Condomínio dez/2026 – Sala 803",
+      "categoria": "Condomínio",
+      "imovelId": 5,
+      "contrato": null,
+      "observacoes": ""
+    },
+    {
+      "id": 22,
+      "tipo": "Saída",
+      "data": "2026-12-14",
+      "valor": 287.9,
+      "descricao": "Energia elétrica dez/2026 – Sala 803",
+      "categoria": "Energia",
+      "imovelId": 5,
+      "contrato": null,
+      "observacoes": ""
+    },
+    {
+      "id": 23,
+      "tipo": "Saída",
+      "data": "2026-12-15",
+      "valor": 1230,
+      "descricao": "IPTU 2026 – parcela 10/10 – Galpão Paiçandu",
+      "categoria": "IPTU",
+      "imovelId": 6,
+      "contrato": null,
+      "observacoes": ""
+    }
+  ],
+  "documentos": [
+    {
+      "id": 1,
+      "nome": "Escritura – Apartamento Rua das Acácias, 120",
+      "tipo": "Escritura",
+      "data": "2019-05-14",
+      "vinculoTipo": "imoveis",
+      "vinculoId": 1
+    },
+    {
+      "id": 2,
+      "nome": "Contrato de locação – Mariana Duarte Lopes",
+      "tipo": "Contrato de locação",
+      "data": "2024-02-01",
+      "vinculoTipo": "locacoes",
+      "vinculoId": 1
+    },
+    {
+      "id": 3,
+      "nome": "Contrato particular de compra e venda – Terreno Sarandi",
+      "tipo": "Contrato de compra e venda",
+      "data": "2025-03-10",
+      "vinculoTipo": "compras",
+      "vinculoId": 1
+    },
+    {
+      "id": 4,
+      "nome": "Conta de energia nov/2026 – Sala 803",
+      "tipo": "Conta de energia",
+      "data": "2026-11-18",
+      "vinculoTipo": "lancamentos",
+      "vinculoId": 11
+    },
+    {
+      "id": 5,
+      "nome": "Comprovante – parcela 9/20 terra nua",
+      "tipo": "Comprovante de pagamento",
+      "data": "2026-11-03",
+      "vinculoTipo": "lancamentos",
+      "vinculoId": 7
+    },
+    {
+      "id": 6,
+      "nome": "Nota fiscal – reparo do telhado do galpão",
+      "tipo": "Documento fiscal",
+      "data": "2026-10-18",
+      "vinculoTipo": "imoveis",
+      "vinculoId": 6
+    },
+    {
+      "id": 7,
+      "nome": "Balancete contábil nov/2026",
+      "tipo": "Documento contábil",
+      "data": "2026-12-10",
+      "vinculoTipo": "",
+      "vinculoId": null
+    },
+    {
+      "id": 8,
+      "nome": "CCIR 2026 – Terra nua Cianorte",
+      "tipo": "Outro",
+      "data": "2026-04-10",
+      "vinculoTipo": "imoveis",
+      "vinculoId": 4
+    }
+  ]
+}

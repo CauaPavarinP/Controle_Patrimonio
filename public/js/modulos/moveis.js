@@ -1,0 +1,54 @@
+/**
+ * MÓDULO: FICHA DE BENS MÓVEIS (Grupo 02)
+ * Campos de veículo (marca, modelo, ano, placa, RENAVAM) só aparecem no código 01.
+ */
+import { fmtMoeda, badge, esc } from '../util.js';
+
+const VEICULO = '01'; // 01 – Veículo automotor terrestre
+const ehVeiculo = (r) => r.codigo === VEICULO;
+
+export default {
+  colecao: 'moveis',
+  titulo: 'Bens móveis',
+  singular: 'bem móvel',
+  subtitulo: 'Grupo 02 – Bens Móveis (ex.: 01 – Veículo automotor terrestre)',
+
+  rotulo: (r) => `${r.descricao}${r.placa ? ` (${r.placa})` : ''}`,
+  busca: (r) => [r.descricao, r.marca, r.modelo, r.placa, r.renavam, r.situacao].join(' '),
+  ordenar: (a, b) => a.descricao.localeCompare(b.descricao),
+  novo: () => ({ codigo: VEICULO, situacao: 'Ativo' }),
+
+  campos: (ctx) => [
+    { secao: 'Identificação', nome: 'codigo', rotulo: 'Grupo/Código', tipo: 'select', obrigatorio: true, largo: true,
+      opcoes: ctx.tabelas.grupoMoveis.map((g) => ({ valor: g.codigo, rotulo: `${g.codigo} – ${g.nome}` })) },
+    { secao: 'Identificação', nome: 'descricao', rotulo: 'Descrição', tipo: 'texto', obrigatorio: true, largo: true },
+    { secao: 'Identificação', nome: 'situacao', rotulo: 'Situação', tipo: 'select', obrigatorio: true, opcoes: ['Ativo', 'Vendido'] },
+
+    { secao: 'Dados do veículo', nome: 'marca', rotulo: 'Marca', tipo: 'texto', mostrarSe: ehVeiculo },
+    { secao: 'Dados do veículo', nome: 'modelo', rotulo: 'Modelo', tipo: 'texto', mostrarSe: ehVeiculo },
+    { secao: 'Dados do veículo', nome: 'ano', rotulo: 'Ano', tipo: 'numero', min: 1900, max: 2100, passo: 1, mostrarSe: ehVeiculo,
+      formatar: (v) => esc(v ?? '—') },
+    { secao: 'Dados do veículo', nome: 'placa', rotulo: 'Placa', tipo: 'texto', mostrarSe: ehVeiculo, placeholder: 'AAA0A00' },
+    { secao: 'Dados do veículo', nome: 'renavam', rotulo: 'RENAVAM', tipo: 'texto', mostrarSe: ehVeiculo },
+
+    { secao: 'Aquisição', nome: 'dataAquisicao', rotulo: 'Data de aquisição', tipo: 'data' },
+    { secao: 'Aquisição', nome: 'valorAquisicao', rotulo: 'Valor de aquisição', tipo: 'moeda' },
+
+    { secao: 'Observações', nome: 'observacoes', rotulo: 'Observações', tipo: 'textarea' }
+  ],
+
+  colunas: () => [
+    { rotulo: 'Código', valor: (r) => `<strong>${esc(r.codigo)}</strong>` },
+    { rotulo: 'Descrição', valor: (r) => esc(r.descricao) },
+    { rotulo: 'Placa', valor: (r) => esc(r.placa || '—') },
+    { rotulo: 'Ano', valor: (r) => esc(r.ano || '—') },
+    { rotulo: 'Situação', valor: (r) => badge(r.situacao, r.situacao === 'Ativo' ? 'verde' : 'cinza') },
+    { rotulo: 'Valor de aquisição', valor: (r) => fmtMoeda(r.valorAquisicao), classe: 'num' }
+  ],
+
+  filtros: (ctx) => [
+    { nome: 'codigo', rotulo: 'Código', opcoes: ctx.tabelas.grupoMoveis.map((g) => ({ valor: g.codigo, rotulo: `${g.codigo} – ${g.nome.split(':')[0]}` })),
+      aplicar: (r, v) => r.codigo === v },
+    { nome: 'situacao', rotulo: 'Situação', opcoes: ['Ativo', 'Vendido'], aplicar: (r, v) => r.situacao === v }
+  ]
+};

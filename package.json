@@ -1,0 +1,17 @@
+{
+  "name": "controle-patrimonio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Protótipo do Sistema de Gestão de Imóveis e Patrimônio (dados de exemplo, sem banco de dados).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "restaurar": "node scripts/restaurar-dados.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

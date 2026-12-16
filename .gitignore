@@ -1,0 +1,3 @@
+node_modules/
+# Arquivo de trabalho: é criado a partir de data/dados-exemplo.json na primeira execução
+data/dados.json

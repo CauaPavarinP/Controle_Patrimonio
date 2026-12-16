@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestão Patrimonial – Protótipo</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <!-- Menu lateral: cada link muda o "#" da URL e o app.js desenha a tela correspondente -->
+  <aside class="menu-lateral">
+    <div class="marca">
+      <strong>Gestão Patrimonial</strong>
+      <span class="tag-prototipo">Protótipo</span>
+    </div>
+    <nav>
+      <a href="#/painel" data-rota="painel">📊 Painel</a>
+      <a href="#/imoveis" data-rota="imoveis">🏠 Bens imóveis</a>
+      <a href="#/moveis" data-rota="moveis">🚗 Bens móveis</a>
+      <a href="#/locacoes" data-rota="locacoes">🔑 Locação</a>
+      <a href="#/compras" data-rota="compras">📝 Compra e venda</a>
+      <a href="#/lancamentos" data-rota="lancamentos resumo-imoveis">💰 Financeiro</a>
+      <a href="#/manutencoes" data-rota="manutencoes">🔧 Manutenção</a>
+      <a href="#/documentos" data-rota="documentos">📁 Documentos</a>
+      <a href="#/pendencias" data-rota="pendencias" class="link-pendencias">❓ Pontos a confirmar</a>
+    </nav>
+    <div class="rodape-menu">
+      <div id="selo-usuarios"></div>
+      <button type="button" id="btn-restaurar" class="btn btn-claro">↺ Restaurar dados de exemplo</button>
+      <small>Dados fictícios, apenas para demonstração.</small>
+    </div>
+  </aside>
+
+  <main id="conteudo" class="conteudo">
+    <p class="carregando">Carregando…</p>
+  </main>
+
+  <!-- type="module" permite usar import/export entre os arquivos JS -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+/**
+ * UTILITÁRIOS
+ * -----------
+ * Funções pequenas usadas em várias telas: formatação (R$, datas, áreas),
+ * segurança (esc), selos "A confirmar", janela de confirmação e tabelas.
+ */
+
+// Escapa texto antes de colocar dentro do HTML.
+// Evita que um texto digitado (ex.: "<script>") seja executado como código (ataque XSS).
+export function esc(valor) {
+  return String(valor ?? '').replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+// ---------- Formatação no padrão brasileiro ----------
+
+const formatoReais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+/** 1234.56 -> "R$ 1.234,56" */
+export function fmtMoeda(valor) {
+  if (valor === null || valor === undefined || valor === '') return '—';
+  return formatoReais.format(Number(valor));
+}
+
+/** "2026-12-16" -> "16/12/2026". As datas são guardadas no formato ISO (aaaa-mm-dd). */
+export function fmtData(iso) {
+  if (!iso) return '—';
+  const [ano, mes, dia] = String(iso).slice(0, 10).split('-');
+  return `${dia}/${mes}/${ano}`;
+}
+
+/** 24.2 + "ha" -> "24,2 ha" */
+export function fmtArea(valor, unidade) {
+  if (valor === null || valor === undefined || valor === '') return '—';
+  return `${Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 4 })} ${unidade || ''}`.trim();
+}
+
+const NOMES_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho',
+  'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+/** "2026-12" -> "dezembro/2026" */
+export function fmtMes(anoMes) {
+  if (!anoMes) return 'todos os meses';
+  const [ano, mes] = anoMes.split('-');
+  return `${NOMES_MESES[Number(mes) - 1]}/${ano}`;
+}
+
+// ---------- Datas ----------
+
+/** Data de hoje no formato "aaaa-mm-dd" (no fuso do computador, não em UTC). */
+export function hojeISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export const mesAtual = () => hojeISO().slice(0, 7);
+
+/** Quantos dias faltam até a data (negativo se já passou). */
+export function diasAte(iso) {
+  const umDia = 24 * 60 * 60 * 1000;
+  return Math.round((new Date(iso + 'T00:00:00') - new Date(hojeISO() + 'T00:00:00')) / umDia);
+}
+
+/** Soma meses mantendo o dia (31/01 + 1 mês = 28/02 ou 29/02). Usado para gerar parcelas. */
+export function somarMeses(iso, quantidade) {
+  const [ano, mes, dia] = iso.split('-').map(Number);
+  const alvo = new Date(ano, mes - 1 + quantidade, 1);
+  const ultimoDia = new Date(alvo.getFullYear(), alvo.getMonth() + 1, 0).getDate();
+  alvo.setDate(Math.min(dia, ultimoDia));
+  return `${alvo.getFullYear()}-${String(alvo.getMonth() + 1).padStart(2, '0')}-${String(alvo.getDate()).padStart(2, '0')}`;
+}
+
+/** Remove acentos e deixa minúsculo, para a busca achar "agua" em "Água". */
+export function normalizar(texto) {
+  return String(texto ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+// ---------- Componentes de HTML ----------
+
+export function badge(texto, cor = 'cinza') {
+  return `<span class="badge badge-${cor}">${esc(texto)}</span>`;
+}
+
+/**
+ * Selo "A confirmar": marca pontos que ainda dependem de validação com o Carlos.
+ * Passe o mouse para ver a pergunta; clique para abrir a lista completa.
+ */
+export function selo(numero, tabelas) {
+  const pergunta = tabelas?.pendencias?.[numero] || '';
+  return `<a class="selo" href="#/pendencias" title="A confirmar com o Carlos (ponto ${numero}): ${esc(pergunta)}">⚠ A confirmar</a>`;
+}
+
+/** Botão de "voltar para a lista". */
+export function linkVoltar(href, texto = '← Voltar') {
+  return `<a class="btn" href="${href}">${esc(texto)}</a>`;
+}
+
+/**
+ * Monta uma tabela HTML.
+ * @param colunas  [{ rotulo, valor: (registro) => html, classe }]
+ * @param registros lista de objetos
+ * @param opcoes   { href: (r) => link da linha, classeLinha: (r) => classe CSS, vazio: texto, rodape: html }
+ */
+export function tabelaHtml(colunas, registros, opcoes = {}) {
+  if (!registros.length) {
+    return `<div class="vazio">${esc(opcoes.vazio || 'Nenhum registro encontrado.')}</div>`;
+  }
+  const cabecalho = colunas.map((c) => `<th class="${c.classe || ''}">${esc(c.rotulo)}</th>`).join('');
+  const linhas = registros.map((r) => {
+    const href = opcoes.href ? ` data-href="${opcoes.href(r)}"` : '';
+    const classe = opcoes.classeLinha ? opcoes.classeLinha(r) || '' : '';
+    const celulas = colunas.map((c) => `<td class="${c.classe || ''}">${c.valor(r)}</td>`).join('');
+    return `<tr class="${classe}"${href}>${celulas}</tr>`;
+  }).join('');
+  return `<div class="tabela-container"><table>
+    <thead><tr>${cabecalho}</tr></thead>
+    <tbody>${linhas}</tbody>
+    ${opcoes.rodape ? `<tfoot>${opcoes.rodape}</tfoot>` : ''}
+  </table></div>`;
+}
+
+/** Barra de progresso de 0 a 100%. */
+export function barraProgresso(percentual) {
+  const p = Math.max(0, Math.min(100, percentual || 0));
+  return `<div class="progresso" title="${p.toFixed(0)}%"><div style="width:${p}%"></div></div>`;
+}
+
+// ---------- Janelas ----------
+
+/**
+ * Janela de confirmação (substitui o confirm() do navegador, com visual melhor).
+ * Retorna uma Promise que resolve true (confirmou) ou false (cancelou).
+ */
+export function confirmar({ titulo, mensagem, detalhes = [], textoBotao = 'Excluir' }) {
+  return new Promise((resolve) => {
+    const fundo = document.createElement('div');
+    fundo.className = 'modal-fundo';
+    fundo.innerHTML = `
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3>${esc(titulo)}</h3>
+        <p>${esc(mensagem)}</p>
+        ${detalhes.length ? `<ul>${detalhes.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+        <div class="modal-acoes">
+          <button type="button" class="btn" data-resposta="nao">Cancelar</button>
+          <button type="button" class="btn btn-perigo cheio" data-resposta="sim">${esc(textoBotao)}</button>
+        </div>
+      </div>`;
+    const fechar = (resposta) => { fundo.remove(); resolve(resposta); };
+    fundo.addEventListener('click', (e) => {
+      if (e.target === fundo) fechar(false);
+      const botao = e.target.closest('[data-resposta]');
+      if (botao) fechar(botao.dataset.resposta === 'sim');
+    });
+    document.body.appendChild(fundo);
+    fundo.querySelector('[data-resposta="nao"]').focus();
+  });
+}
+
+/** Mensagem rápida no canto da tela (some sozinha). */
+export function aviso(mensagem, tipo = 'ok') {
+  const el = document.createElement('div');
+  el.className = `aviso ${tipo === 'erro' ? 'erro' : ''}`;
+  el.textContent = mensagem;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ---------- Regras compartilhadas entre módulos ----------
+
+/** Nome legível de um imóvel: "Apartamento · Rua das Acácias, 120 – Apto 52 – Maringá/PR". */
+export function rotuloImovel(imovel, tabelas) {
+  if (!imovel) return '(imóvel não encontrado)';
+  const tipo = tabelas.grupoImoveis.find((g) => g.codigo === imovel.codigo)?.nome || 'Imóvel';
+  const complemento = imovel.complemento ? ` – ${imovel.complemento}` : '';
+  return `${tipo} · ${imovel.logradouro}, ${imovel.numero || 's/n'}${complemento} – ${imovel.cidade}/${imovel.uf}`;
+}
+
+/**
+ * Totais de um contrato de compra e venda.
+ * Regra do protótipo: a entrada conta como paga quando a data dela já chegou (ou não foi informada).
+ */
+export function totaisCompra(contrato) {
+  const parcelas = contrato.parcelas || [];
+  const entradaPaga = !contrato.entradaData || contrato.entradaData <= hojeISO();
+  const entrada = entradaPaga ? Number(contrato.entradaValor || 0) : 0;
+  const parcelasPagas = parcelas.filter((p) => p.pago);
+  const pago = entrada + parcelasPagas.reduce((soma, p) => soma + Number(p.valor || 0), 0);
+  const total = Number(contrato.valorTotal || 0);
+  const vencidas = parcelas.filter((p) => !p.pago && p.vencimento < hojeISO());
+  return {
+    total,
+    pago,
+    falta: Math.max(total - pago, 0),
+    percentual: total ? (pago / total) * 100 : 0,
+    qtdParcelas: parcelas.length,
+    qtdPagas: parcelasPagas.length,
+    qtdVencidas: vencidas.length
+  };
+}
+
+/** Uma locação está "vencendo" se está ativa e termina nos próximos 60 dias. */
+export const DIAS_ALERTA_LOCACAO = 60;
+export function locacaoVencendo(locacao) {
+  if (locacao.situacao !== 'Ativo' || !locacao.dataFim) return false;
+  const dias = diasAte(locacao.dataFim);
+  return dias >= 0 && dias <= DIAS_ALERTA_LOCACAO;
+}
