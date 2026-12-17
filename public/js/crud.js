@@ -24,7 +24,8 @@
 import { api } from './api.js';
 import {
   esc, fmtMoeda, fmtData, selo, confirmar, aviso, tabelaHtml, normalizar, somarMeses, hojeISO, linkVoltar,
-  fmtValorMascara, lerValorMascara, aplicarMascaraMoeda
+  fmtValorMascara, lerValorMascara, aplicarMascaraMoeda,
+  isoParaCampo, campoParaIso, aplicarMascaraData, lerCampoData, ehDataIso, ANO_MINIMO, ANO_MAXIMO
 } from './util.js';
 
 // Guarda os filtros de cada listagem enquanto o usuário navega (ex.: volta do detalhe e o filtro continua).
@@ -39,6 +40,8 @@ const visivel = (campo, r, ctx) => !campo.mostrarSe || campo.mostrarSe(r, ctx);
 const textoDe = (valor, r) => (typeof valor === 'function' ? valor(r) : valor);
 const colecaoRef = (campo, r) => (typeof campo.ref === 'function' ? campo.ref(r) : campo.ref);
 const vazio = (v) => v === undefined || v === null || v === '';
+// Data ISO válida: no padrão aaaa-mm-dd, existe no calendário e tem ano entre 1900 e 2100.
+const ehDataValida = (v) => ehDataIso(v) && campoParaIso(isoParaCampo(v)) === v;
 
 /** Lista de opções de um select ou ref, sempre no formato [{ valor, rotulo }]. */
 function opcoesDe(campo, r, ctx) {
@@ -215,7 +218,7 @@ function htmlCampo(campo, r, ctx) {
       return `<div class="campo ${classeLargura}">${label}<input type="number" step="${campo.passo || 'any'}" ${campo.min !== undefined ? `min="${campo.min}"` : ''} ${campo.max !== undefined ? `max="${campo.max}"` : ''} ${atributos} value="${esc(valor)}">${htmlAjuda}</div>`;
 
     case 'data':
-      return `<div class="campo ${classeLargura}">${label}<input type="date" ${atributos} value="${esc(valor)}">${htmlAjuda}</div>`;
+      return `<div class="campo ${classeLargura}">${label}<input type="text" inputmode="numeric" maxlength="10" data-data placeholder="dd/mm/aaaa" ${atributos} value="${esc(isoParaCampo(valor))}">${htmlAjuda}</div>`;
 
     default: { // texto, email
       const lista = campo.sugestoes ? `list="lista_${campo.nome}"` : '';
@@ -234,7 +237,7 @@ function htmlEditorParcelas(r) {
     <div class="parcelas-gerador">
       <label>Quantidade<input type="number" min="1" id="gerar_qtd" placeholder="Ex.: 12"></label>
       <label>Valor de cada parcela<input type="text" inputmode="numeric" data-moeda id="gerar_valor" placeholder="0,00"></label>
-      <label>1º vencimento<input type="date" id="gerar_venc"></label>
+      <label>1º vencimento<input type="text" inputmode="numeric" maxlength="10" data-data placeholder="dd/mm/aaaa" id="gerar_venc"></label>
       <button type="button" class="btn" data-acao="gerar-parcelas">Gerar parcelas mensais</button>
       <button type="button" class="btn" data-acao="adicionar-parcela">+ Adicionar uma parcela</button>
     </div>
@@ -242,7 +245,7 @@ function htmlEditorParcelas(r) {
       <thead><tr><th>Nº</th><th>Vencimento</th><th>Valor (R$)</th><th>Paga?</th><th></th></tr></thead>
       <tbody>${parcelas.map((p, i) => `<tr>
         <td>${i + 1}</td>
-        <td><input type="date" data-parcela="${i}" data-parcela-campo="vencimento" value="${esc(p.vencimento)}"></td>
+        <td><input type="text" inputmode="numeric" maxlength="10" data-data placeholder="dd/mm/aaaa" data-parcela="${i}" data-parcela-campo="vencimento" value="${esc(isoParaCampo(p.vencimento))}"></td>
         <td><input type="text" inputmode="numeric" data-moeda data-parcela="${i}" data-parcela-campo="valor" value="${esc(fmtValorMascara(p.valor))}"></td>
         <td><input type="checkbox" data-parcela="${i}" data-parcela-campo="pago" ${p.pago ? 'checked' : ''}></td>
         <td><button type="button" class="btn btn-pequeno btn-perigo" data-acao="remover-parcela" data-indice="${i}">Remover</button></td>
@@ -332,6 +335,7 @@ export function renderFormulario(def, ctx, el, id, parametros) {
     if (!campo) return null;
     if (campo.tipo === 'checkbox') rascunho[campo.nome] = alvo.checked;
     else if (campo.tipo === 'moeda') rascunho[campo.nome] = lerValorMascara(alvo.value); // "1.234,56" -> 1234.56
+    else if (campo.tipo === 'data') rascunho[campo.nome] = lerCampoData(alvo.value); // "17/12/2026" -> "2026-12-17"
     else if (campo.tipo === 'numero') rascunho[campo.nome] = alvo.value === '' ? '' : Number(alvo.value);
     else rascunho[campo.nome] = alvo.value;
     // "limpar": campos que perdem o sentido quando este muda (ex.: trocar "Ligado a" limpa o registro escolhido).
@@ -344,6 +348,7 @@ export function renderFormulario(def, ctx, el, id, parametros) {
     const nome = alvo.dataset.parcelaCampo;
     if (nome === 'pago') parcela.pago = alvo.checked;
     else if (nome === 'valor') parcela.valor = lerValorMascara(alvo.value);
+    else if (nome === 'vencimento') parcela.vencimento = lerCampoData(alvo.value);
     else parcela[nome] = alvo.value;
   };
 
@@ -357,6 +362,8 @@ export function renderFormulario(def, ctx, el, id, parametros) {
   el.oninput = (e) => {
     // Campos de valor (R$): formata com ponto e vírgula enquanto digita, antes de ler o valor.
     if (e.target.hasAttribute('data-moeda')) aplicarMascaraMoeda(e.target);
+    // Campos de data: coloca as barras (dd/mm/aaaa) enquanto digita.
+    if (e.target.hasAttribute('data-data')) aplicarMascaraData(e.target);
     if (e.target.dataset.campo) {
       const campo = lerCampo(e.target);
       if (campo?.atualizaConferencia) atualizarConferencia();
@@ -380,8 +387,8 @@ export function renderFormulario(def, ctx, el, id, parametros) {
     if (botao.dataset.acao === 'gerar-parcelas') {
       const qtd = Number(el.querySelector('#gerar_qtd').value);
       const valor = Number(lerValorMascara(el.querySelector('#gerar_valor').value));
-      const primeiro = el.querySelector('#gerar_venc').value;
-      if (!qtd || !valor || !primeiro) { aviso('Informe quantidade, valor e 1º vencimento.', 'erro'); return; }
+      const primeiro = campoParaIso(el.querySelector('#gerar_venc').value);
+      if (!qtd || !valor || !primeiro) { aviso('Informe quantidade, valor e um 1º vencimento válido (dd/mm/aaaa).', 'erro'); return; }
       rascunho.parcelas = Array.from({ length: qtd }, (_, i) => ({
         numero: i + 1, vencimento: somarMeses(primeiro, i), valor, pago: false
       }));
@@ -406,10 +413,23 @@ export function renderFormulario(def, ctx, el, id, parametros) {
     // 1) Validação: campos obrigatórios visíveis precisam estar preenchidos.
     erros = campos.filter((c) => c.obrigatorio && vazio(rascunho[c.nome]))
       .map((c) => `"${textoDe(c.rotulo, rascunho)}" é obrigatório.`);
-    if (def.validar) erros.push(...def.validar(rascunho, ctx));
+    // 2) Datas: precisam existir no calendário e ter ano entre 1900 e 2100.
+    const msgData = `use dd/mm/aaaa, com ano entre ${ANO_MINIMO} e ${ANO_MAXIMO}`;
+    for (const c of campos) {
+      if (c.tipo === 'data' && !vazio(rascunho[c.nome]) && !ehDataValida(rascunho[c.nome])) {
+        erros.push(`"${textoDe(c.rotulo, rascunho)}": data inválida (${msgData}).`);
+      }
+      if (c.tipo === 'parcelas') {
+        (rascunho.parcelas || []).forEach((p, i) => {
+          if (!vazio(p.vencimento) && !ehDataValida(p.vencimento)) erros.push(`Parcela ${i + 1}: vencimento inválido (${msgData}).`);
+        });
+      }
+    }
+    // 3) Regras específicas do módulo (só depois que as datas estão certas).
+    if (!erros.length && def.validar) erros.push(...def.validar(rascunho, ctx));
     if (erros.length) { redesenhar(); window.scrollTo(0, 0); return; }
 
-    // 2) Monta o registro só com os campos VISÍVEIS.
+    // 4) Monta o registro só com os campos VISÍVEIS.
     //    Ex.: se mudou de Rural para Urbano, o CIB/NIRF antigo não é salvo junto.
     const registro = {};
     for (const c of campos) {
@@ -425,7 +445,7 @@ export function renderFormulario(def, ctx, el, id, parametros) {
       registro[c.nome] = valor;
     }
 
-    // 3) Envia para o servidor.
+    // 5) Envia para o servidor.
     try {
       const salvo = original
         ? await api.atualizar(def.colecao, original.id, registro)

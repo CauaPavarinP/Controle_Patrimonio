@@ -102,7 +102,7 @@ controle_patrimonio/
 
 - Valores: `R$ 1.234,56` · Datas exibidas como `dd/mm/aaaa` (guardadas como `aaaa-mm-dd`) · Áreas em `m²` ou `ha`.
 - Campos de valor em reais têm máscara: digita-se só números e o campo formata sozinho, com os centavos nas duas últimas casas (`123456` → `1.234,56`). Internamente o valor é guardado como número (`1234.56`).
-- Os campos de data e mês do formulário usam o calendário do navegador, que segue o idioma do computador (em português aparece `dd/mm/aaaa`).
+- Campos de data têm máscara `dd/mm/aaaa` (digita-se só números e as barras entram sozinhas), em qualquer idioma do navegador. Ao salvar, o sistema recusa datas que não existem (ex.: 31/02) e anos fora de 1900 a 2100.
 
 ---
 
