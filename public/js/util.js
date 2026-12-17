@@ -206,3 +206,32 @@ export function locacaoVencendo(locacao) {
   const dias = diasAte(locacao.dataFim);
   return dias >= 0 && dias <= DIAS_ALERTA_LOCACAO;
 }
+
+// ---------- Máscara de valores em reais (campos de digitação) ----------
+// Funciona como nos apps de banco: o usuário digita só números e os dois últimos
+// viram os centavos. Ex.: digita 1 2 3 4 5 6  ->  "1.234,56".
+
+const formatoMascara = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** 1234.56 -> "1.234,56" (sem o "R$", que já aparece fixo ao lado do campo). Vazio -> "". */
+export function fmtValorMascara(valor) {
+  if (valor === null || valor === undefined || valor === '') return '';
+  return formatoMascara.format(Number(valor));
+}
+
+/** "1.234,56" -> 1234.56. Texto vazio -> "" (campo não preenchido). */
+export function lerValorMascara(texto) {
+  const digitos = String(texto ?? '').replace(/\D/g, '');
+  return digitos ? Number(digitos) / 100 : '';
+}
+
+/**
+ * Reformata o campo enquanto o usuário digita (chamar no evento "input").
+ * Retorna o valor numérico já convertido (ex.: 1234.56) ou "" se estiver vazio.
+ */
+export function aplicarMascaraMoeda(input) {
+  // Mantém só os números, tira zeros à esquerda e limita a 13 dígitos (até 99 bilhões).
+  const digitos = input.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 13);
+  input.value = digitos ? formatoMascara.format(Number(digitos) / 100) : '';
+  return lerValorMascara(input.value);
+}
