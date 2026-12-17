@@ -8,6 +8,20 @@ import { fmtMoeda, fmtData, fmtMes, badge, esc, rotuloImovel, mesAtual, tabelaHt
 import { cabecalho } from '../crud.js';
 import { imovelDaLocacao } from './locacoes.js';
 
+/**
+ * Meses que aparecem na lista de seleção: todos os meses que têm lançamento,
+ * mais o mês atual (mesmo sem lançamento), do mais recente para o mais antigo.
+ * Ex.: [{ valor: '2026-12', rotulo: 'Dezembro/2026' }, ...]
+ */
+function mesesDisponiveis(ctx) {
+  const meses = new Set(ctx.dados.lancamentos.map((l) => l.data.slice(0, 7)));
+  meses.add(mesAtual());
+  return [...meses].sort().reverse().map((m) => {
+    const texto = fmtMes(m);
+    return { valor: m, rotulo: texto[0].toUpperCase() + texto.slice(1) };
+  });
+}
+
 const soma = (lista) => lista.reduce((s, l) => s + Number(l.valor || 0), 0);
 const entradas = (lista) => lista.filter((l) => l.tipo === 'Entrada');
 const saidas = (lista) => lista.filter((l) => l.tipo === 'Saída');
@@ -98,7 +112,8 @@ export default {
   ],
 
   filtros: (ctx) => [
-    { nome: 'mes', rotulo: 'Mês', tipo: 'mes', padrao: mesAtual, aplicar: (r, v) => r.data.startsWith(v) },
+    { nome: 'mes', rotulo: 'Mês', opcoes: mesesDisponiveis, rotuloTodos: 'Todos os meses', padrao: mesAtual,
+      aplicar: (r, v) => r.data.startsWith(v) },
     { nome: 'tipo', rotulo: 'Tipo', opcoes: ['Entrada', 'Saída'], aplicar: (r, v) => r.tipo === v },
     { nome: 'categoria', rotulo: 'Categoria',
       opcoes: [...ctx.tabelas.categoriasFinanceiro.Entrada, ...ctx.tabelas.categoriasFinanceiro['Saída']],
@@ -157,8 +172,10 @@ export function renderResumoImoveis(ctx, el) {
         acoes: '<a class="btn btn-primario" href="#/lancamentos/novo">+ Novo lançamento</a>' })}
       ${abas('resumo')}
       <div class="filtros">
-        <label>Mês<input type="month" id="mes-resumo" value="${esc(mesResumo)}"></label>
-        <button type="button" class="btn" id="todos-meses">Ver todos os meses</button>
+        <label>Mês<select id="mes-resumo">
+          <option value="">Todos os meses</option>
+          ${mesesDisponiveis(ctx).map((m) => `<option value="${esc(m.valor)}" ${m.valor === mesResumo ? 'selected' : ''}>${esc(m.rotulo)}</option>`).join('')}
+        </select></label>
       </div>
       ${indicadoresTotais(lancamentos, `Período: ${fmtMes(mesResumo)}`)}
       ${tabelaHtml([
@@ -173,7 +190,6 @@ export function renderResumoImoveis(ctx, el) {
       <p class="texto-suave">Os aluguéis pagos de imóveis de terceiros que não estão no cadastro entram na linha "Sem imóvel".</p>`;
 
     el.querySelector('#mes-resumo').addEventListener('change', (e) => { mesResumo = e.target.value; desenhar(); });
-    el.querySelector('#todos-meses').addEventListener('click', () => { mesResumo = ''; desenhar(); });
   };
   desenhar();
 }

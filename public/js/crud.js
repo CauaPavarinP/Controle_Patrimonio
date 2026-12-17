@@ -105,12 +105,9 @@ export function renderLista(def, ctx, el) {
   const estado = estadoFiltros[def.colecao];
 
   const htmlFiltros = filtros.map((f) => {
-    if (f.tipo === 'mes') {
-      return `<label>${esc(f.rotulo)}<input type="month" data-filtro="${f.nome}" value="${esc(estado[f.nome])}"></label>`;
-    }
     const opcoes = typeof f.opcoes === 'function' ? f.opcoes(ctx) : f.opcoes;
     return `<label>${esc(f.rotulo)}<select data-filtro="${f.nome}">
-      <option value="">Todos</option>
+      <option value="">${esc(f.rotuloTodos || 'Todos')}</option>
       ${opcoes.map((o) => {
         const valor = typeof o === 'object' ? o.valor : o;
         const rotulo = typeof o === 'object' ? o.rotulo : o;
