@@ -166,7 +166,7 @@ tfoot td { font-weight: 600; background: #f8fafc; }
 .parcelas-gerador { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; background: #f8fafc; padding: 12px; border-radius: 6px; margin-bottom: 10px; }
 .parcelas-gerador label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--cor-texto-suave); }
 .parcelas-gerador input { width: 150px; }
-.tabela-parcelas input[type="date"], .tabela-parcelas input[type="number"] { max-width: 170px; padding: 5px 8px; }
+.tabela-parcelas input { max-width: 170px; padding: 5px 8px; }
 .tabela-parcelas td { vertical-align: middle; padding: 6px 10px; }
 .conferencia { margin-top: 8px; font-size: 13px; }
 

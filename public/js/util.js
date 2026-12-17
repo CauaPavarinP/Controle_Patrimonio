@@ -26,8 +26,10 @@ export function fmtMoeda(valor) {
 /** "2026-12-16" -> "16/12/2026". As datas são guardadas no formato ISO (aaaa-mm-dd). */
 export function fmtData(iso) {
   if (!iso) return '—';
-  const [ano, mes, dia] = String(iso).slice(0, 10).split('-');
-  return `${dia}/${mes}/${ano}`;
+  const partes = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  // Data gravada fora do padrão (ex.: ano com 6 dígitos de antes da validação): mostra como está, para ser corrigida.
+  if (!partes) return esc(iso);
+  return `${partes[3]}/${partes[2]}/${partes[1]}`;
 }
 
 /** 24.2 + "ha" -> "24,2 ha" */
@@ -234,4 +236,61 @@ export function aplicarMascaraMoeda(input) {
   const digitos = input.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 13);
   input.value = digitos ? formatoMascara.format(Number(digitos) / 100) : '';
   return lerValorMascara(input.value);
+}
+
+// ---------- Máscara de datas dd/mm/aaaa (campos de digitação) ----------
+// O calendário nativo do navegador (input type="date") mostra a data no formato do idioma
+// do computador (num Chrome em inglês aparece mm/dd/aaaa). Para garantir sempre dd/mm/aaaa,
+// os campos de data são de texto com máscara. Internamente a data continua no formato
+// ISO "aaaa-mm-dd", que é o padrão de bancos de dados e permite comparar e ordenar datas.
+
+export const ANO_MINIMO = 1900;
+export const ANO_MAXIMO = 2100;
+
+/** É uma data ISO completa "aaaa-mm-dd"? */
+export const ehDataIso = (valor) => /^\d{4}-\d{2}-\d{2}$/.test(String(valor ?? ''));
+
+/** "2026-12-17" -> "17/12/2026" para colocar dentro do campo. Texto fora do padrão volta como está. */
+export function isoParaCampo(valor) {
+  if (valor === null || valor === undefined || valor === '') return '';
+  if (!ehDataIso(valor)) return String(valor);
+  const [ano, mes, dia] = valor.split('-');
+  return `${dia}/${mes}/${ano}`;
+}
+
+/**
+ * "17/12/2026" -> "2026-12-17".
+ * Retorna "" se o campo estiver vazio e null se a data estiver incompleta ou não existir
+ * (ex.: 31/02/2026, mês 13, ano fora de 1900 a 2100).
+ */
+export function campoParaIso(texto) {
+  const t = String(texto ?? '').trim();
+  if (!t) return '';
+  const partes = t.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (!partes) return null;
+  const [, dia, mes, ano] = partes.map(Number);
+  if (ano < ANO_MINIMO || ano > ANO_MAXIMO || mes < 1 || mes > 12) return null;
+  // new Date "corrige" datas impossíveis (31/02 vira 03/03); se mudou, a data não existe.
+  const d = new Date(ano, mes - 1, dia);
+  if (d.getFullYear() !== ano || d.getMonth() !== mes - 1 || d.getDate() !== dia) return null;
+  return `${partes[3]}-${partes[2]}-${partes[1]}`;
+}
+
+/** Coloca as barras enquanto o usuário digita: 1 7 1 2 2 0 2 6 -> "17/12/2026". */
+export function aplicarMascaraData(input) {
+  const d = input.value.replace(/\D/g, '').slice(0, 8);
+  let texto = d.slice(0, 2);
+  if (d.length > 2) texto += '/' + d.slice(2, 4);
+  if (d.length > 4) texto += '/' + d.slice(4, 8);
+  input.value = texto;
+}
+
+/**
+ * Valor que o formulário guarda enquanto o usuário digita:
+ * a data ISO quando está completa e válida; senão, o próprio texto digitado
+ * (para não se perder ao redesenhar a tela e para a validação avisar ao salvar).
+ */
+export function lerCampoData(texto) {
+  const iso = campoParaIso(texto);
+  return iso === null ? String(texto) : iso;
 }
