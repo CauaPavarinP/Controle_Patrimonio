@@ -23,7 +23,8 @@
  */
 import { api } from './api.js';
 import {
-  esc, fmtMoeda, fmtData, selo, confirmar, aviso, tabelaHtml, normalizar, somarMeses, hojeISO, linkVoltar
+  esc, fmtMoeda, fmtData, selo, confirmar, aviso, tabelaHtml, normalizar, somarMeses, hojeISO, linkVoltar,
+  fmtValorMascara, lerValorMascara, aplicarMascaraMoeda
 } from './util.js';
 
 // Guarda os filtros de cada listagem enquanto o usuário navega (ex.: volta do detalhe e o filtro continua).
@@ -208,7 +209,7 @@ function htmlCampo(campo, r, ctx) {
 
     case 'moeda':
       return `<div class="campo ${classeLargura}">${label}
-        <div class="campo-moeda"><span>R$</span><input type="number" step="0.01" min="0" ${atributos} value="${esc(valor)}" placeholder="0,00"></div>${htmlAjuda}</div>`;
+        <div class="campo-moeda"><span>R$</span><input type="text" inputmode="numeric" data-moeda ${atributos} value="${esc(fmtValorMascara(valor))}" placeholder="0,00"></div>${htmlAjuda}</div>`;
 
     case 'numero':
       return `<div class="campo ${classeLargura}">${label}<input type="number" step="${campo.passo || 'any'}" ${campo.min !== undefined ? `min="${campo.min}"` : ''} ${campo.max !== undefined ? `max="${campo.max}"` : ''} ${atributos} value="${esc(valor)}">${htmlAjuda}</div>`;
@@ -232,7 +233,7 @@ function htmlEditorParcelas(r) {
   return `
     <div class="parcelas-gerador">
       <label>Quantidade<input type="number" min="1" id="gerar_qtd" placeholder="Ex.: 12"></label>
-      <label>Valor de cada parcela<input type="number" step="0.01" min="0" id="gerar_valor" placeholder="0,00"></label>
+      <label>Valor de cada parcela<input type="text" inputmode="numeric" data-moeda id="gerar_valor" placeholder="0,00"></label>
       <label>1º vencimento<input type="date" id="gerar_venc"></label>
       <button type="button" class="btn" data-acao="gerar-parcelas">Gerar parcelas mensais</button>
       <button type="button" class="btn" data-acao="adicionar-parcela">+ Adicionar uma parcela</button>
@@ -242,7 +243,7 @@ function htmlEditorParcelas(r) {
       <tbody>${parcelas.map((p, i) => `<tr>
         <td>${i + 1}</td>
         <td><input type="date" data-parcela="${i}" data-parcela-campo="vencimento" value="${esc(p.vencimento)}"></td>
-        <td><input type="number" step="0.01" min="0" data-parcela="${i}" data-parcela-campo="valor" value="${esc(p.valor)}"></td>
+        <td><input type="text" inputmode="numeric" data-moeda data-parcela="${i}" data-parcela-campo="valor" value="${esc(fmtValorMascara(p.valor))}"></td>
         <td><input type="checkbox" data-parcela="${i}" data-parcela-campo="pago" ${p.pago ? 'checked' : ''}></td>
         <td><button type="button" class="btn btn-pequeno btn-perigo" data-acao="remover-parcela" data-indice="${i}">Remover</button></td>
       </tr>`).join('')}</tbody></table></div>` : '<p class="texto-suave">Nenhuma parcela. Se o pagamento foi à vista, deixe sem parcelas.</p>'}
@@ -330,7 +331,8 @@ export function renderFormulario(def, ctx, el, id, parametros) {
     const campo = camposDe(def, ctx).find((c) => c.nome === alvo.dataset.campo);
     if (!campo) return null;
     if (campo.tipo === 'checkbox') rascunho[campo.nome] = alvo.checked;
-    else if (['numero', 'moeda'].includes(campo.tipo)) rascunho[campo.nome] = alvo.value === '' ? '' : Number(alvo.value);
+    else if (campo.tipo === 'moeda') rascunho[campo.nome] = lerValorMascara(alvo.value); // "1.234,56" -> 1234.56
+    else if (campo.tipo === 'numero') rascunho[campo.nome] = alvo.value === '' ? '' : Number(alvo.value);
     else rascunho[campo.nome] = alvo.value;
     // "limpar": campos que perdem o sentido quando este muda (ex.: trocar "Ligado a" limpa o registro escolhido).
     for (const outro of campo.limpar || []) rascunho[outro] = '';
@@ -341,7 +343,7 @@ export function renderFormulario(def, ctx, el, id, parametros) {
     const parcela = rascunho.parcelas[Number(alvo.dataset.parcela)];
     const nome = alvo.dataset.parcelaCampo;
     if (nome === 'pago') parcela.pago = alvo.checked;
-    else if (nome === 'valor') parcela.valor = alvo.value === '' ? '' : Number(alvo.value);
+    else if (nome === 'valor') parcela.valor = lerValorMascara(alvo.value);
     else parcela[nome] = alvo.value;
   };
 
@@ -353,6 +355,8 @@ export function renderFormulario(def, ctx, el, id, parametros) {
 
   // "input": enquanto digita, só guarda o valor (sem redesenhar, para não perder o foco).
   el.oninput = (e) => {
+    // Campos de valor (R$): formata com ponto e vírgula enquanto digita, antes de ler o valor.
+    if (e.target.hasAttribute('data-moeda')) aplicarMascaraMoeda(e.target);
     if (e.target.dataset.campo) {
       const campo = lerCampo(e.target);
       if (campo?.atualizaConferencia) atualizarConferencia();
@@ -375,7 +379,7 @@ export function renderFormulario(def, ctx, el, id, parametros) {
     rascunho.parcelas = rascunho.parcelas || [];
     if (botao.dataset.acao === 'gerar-parcelas') {
       const qtd = Number(el.querySelector('#gerar_qtd').value);
-      const valor = Number(el.querySelector('#gerar_valor').value);
+      const valor = Number(lerValorMascara(el.querySelector('#gerar_valor').value));
       const primeiro = el.querySelector('#gerar_venc').value;
       if (!qtd || !valor || !primeiro) { aviso('Informe quantidade, valor e 1º vencimento.', 'erro'); return; }
       rascunho.parcelas = Array.from({ length: qtd }, (_, i) => ({
