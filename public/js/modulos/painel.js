@@ -4,9 +4,9 @@
  * compras com saldo a pagar e o resultado financeiro do mês.
  */
 import { fmtMoeda, fmtData, fmtMes, badge, esc, rotuloImovel, mesAtual, diasAte, totaisCompra,
-  barraProgresso, tabelaHtml, locacaoVencendo, DIAS_ALERTA_LOCACAO } from '../util.js';
+  barraProgresso, tabelaHtml, locacaoVencendo, DIAS_ALERTA_LOCACAO, aluguelAtrasado } from '../util.js';
 import { cabecalho } from '../crud.js';
-import { soma, entradas, saidas, imovelDaLocacao } from './financeiro.js';
+import { imovelDaLocacao, indicadoresTotais } from './financeiro.js';
 import { corSituacaoImovel } from './imoveis.js';
 
 export function renderPainel(ctx, el) {
@@ -15,8 +15,6 @@ export function renderPainel(ctx, el) {
 
   // --- Números do mês ---
   const doMes = lancamentos.filter((l) => l.data.startsWith(mes));
-  const totalEntradas = soma(entradas(doMes));
-  const totalSaidas = soma(saidas(doMes));
 
   // --- Imóveis por situação ---
   const porSituacao = ctx.tabelas.situacoesImovel.map((s) => ({ situacao: s, qtd: imoveis.filter((i) => i.situacao === s).length }));
@@ -27,6 +25,13 @@ export function renderPainel(ctx, el) {
   const comSaldo = compras.filter((c) => totaisCompra(c).falta > 0);
   const totalAPagar = comSaldo.filter((c) => c.tipo === 'Compra').reduce((s, c) => s + totaisCompra(c).falta, 0);
   const manutPendentes = manutencoes.filter((m) => m.situacao === 'Pendente').length;
+  // Aluguel do mês: vencido e sem lançamento (regra em util.js -> aluguelAtrasado).
+  const atrasados = locacoes.map((l) => ({ l, atraso: aluguelAtrasado(l, lancamentos) })).filter((x) => x.atraso);
+  const aReceber = atrasados.filter((x) => x.atraso.aReceber);
+  const aPagar = atrasados.filter((x) => !x.atraso.aReceber);
+  const totalAtraso = (lista) => fmtMoeda(lista.reduce((s, x) => s + Number(x.l.valorAluguel || 0), 0));
+  const qtdPerguntas = Object.keys(ctx.tabelas.pendencias).length;
+  const qtdItens = Object.keys(ctx.tabelas.itensFaltando).length;
 
   el.innerHTML = `
     ${cabecalho({ titulo: 'Painel', subtitulo: `Visão geral do patrimônio · mês de referência: ${fmtMes(mes)}`, ctx })}
@@ -36,11 +41,10 @@ export function renderPainel(ctx, el) {
         <div class="extra">${imoveis.filter((i) => i.situacao !== 'Vendido').length} no patrimônio</div></a>
       <a class="indicador" href="#/moveis"><div class="rotulo">Bens móveis</div><div class="valor">${moveis.length}</div>
         <div class="extra">${moveis.filter((m) => m.situacao === 'Ativo').length} ativos</div></a>
-      <a class="indicador" href="#/lancamentos"><div class="rotulo">Entradas do mês</div><div class="valor valor-entrada">${fmtMoeda(totalEntradas)}</div></a>
-      <a class="indicador" href="#/lancamentos"><div class="rotulo">Saídas do mês</div><div class="valor valor-saida">${fmtMoeda(totalSaidas)}</div></a>
-      <a class="indicador" href="#/lancamentos"><div class="rotulo">Saldo do mês</div>
-        <div class="valor ${totalEntradas - totalSaidas >= 0 ? 'valor-entrada' : 'valor-saida'}">${fmtMoeda(totalEntradas - totalSaidas)}</div></a>
     </div>
+
+    <h2 style="margin:18px 0 8px;font-size:16px">Financeiro de ${fmtMes(mes)} <a class="btn btn-pequeno" href="#/lancamentos">Ver lançamentos</a></h2>
+    ${indicadoresTotais(doMes, '', ctx.tabelas)}
 
     <div class="painel-colunas">
       <div class="cartao">
@@ -56,11 +60,14 @@ export function renderPainel(ctx, el) {
       <div class="cartao">
         <h2>Atenção</h2>
         <ul style="margin:0;padding-left:18px;line-height:1.9">
+          ${aReceber.length ? `<li class="valor-saida"><strong><a href="#/locacoes?aluguel=atrasado">${aReceber.length} aluguel(éis) a receber em atraso</a></strong>
+            (${totalAtraso(aReceber)}): ${aReceber.map((x) => esc(imovelDaLocacao(x.l, ctx).split(' · ')[0])).join(', ')}</li>` : ''}
+          ${aPagar.length ? `<li class="valor-saida"><strong><a href="#/locacoes?aluguel=atrasado">${aPagar.length} aluguel(éis) a pagar em atraso</a></strong> (${totalAtraso(aPagar)})</li>` : ''}
           <li><a href="#/locacoes">${vencendo.length} contrato(s) de locação</a> vencendo em até ${DIAS_ALERTA_LOCACAO} dias</li>
           <li><a href="#/compras">${comSaldo.length} contrato(s) de compra e venda</a> com saldo em aberto
             (${fmtMoeda(totalAPagar)} a pagar em compras)</li>
           <li><a href="#/manutencoes">${manutPendentes} manutenção(ões)</a> pendente(s)</li>
-          <li><a href="#/pendencias">${Object.keys(ctx.tabelas.pendencias).length} pontos</a> a confirmar com o Carlos</li>
+          <li><a href="#/pendencias">${qtdPerguntas} perguntas + ${qtdItens} itens</a> a decidir com o Carlos</li>
         </ul>
       </div>
     </div>

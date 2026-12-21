@@ -34,7 +34,10 @@ const grupoMoveis = [
   { codigo: '06', nome: 'Outros bens móveis' }
 ];
 
-const situacoesImovel = ['Próprio', 'Em aquisição', 'Alugado para terceiros', 'Vendido'];
+// "Locado a inquilino" = a empresa é a LOCADORA (aluga o imóvel PARA alguém).
+// Antes era "Alugado para terceiros", o que confundia com o tipo de locação "Terceiros"
+// (em que a empresa aluga DE alguém).
+const situacoesImovel = ['Próprio', 'Em aquisição', 'Locado a inquilino', 'Vendido'];
 
 const situacoesEscritura = [
   'Pendente – inventário',
@@ -72,6 +75,53 @@ const pendencias = {
   6: 'Quem vai usar o sistema e o que cada um pode ver?'
 };
 
+// Como cada categoria entra nos resumos financeiros.
+// Só "receita" e "despesa" formam o RESULTADO OPERACIONAL.
+// Aporte, venda de imóvel e parcela de compra mexem no caixa, mas não são receita nem custo do dia a dia.
+const grupoCategoria = {
+  'Aluguel recebido': 'receita',
+  'Outras entradas': 'receita',
+  'Aporte do sócio': 'aporte',
+  'Venda de imóvel': 'venda',
+  'Parcela de compra de imóvel': 'investimento'
+  // Todas as outras saídas: 'despesa'
+};
+
+// Itens que AINDA NÃO ESTÃO no protótipo e precisam ser decididos com o Carlos.
+// Ficam separados das perguntas 1 a 6 (numeração própria F1, F2...). NÃO implementados.
+const itensFaltando = {
+  F1: { titulo: 'Dono do bem (empresa/CNPJ do grupo)',
+    texto: 'Hoje não há campo dizendo a qual empresa pertence cada imóvel ou bem móvel. Talvez também o percentual de participação.',
+    onde: 'Fichas de imóveis e de bens móveis.', link: '#/imoveis' },
+  F2: { titulo: 'Valores por ano, no padrão do Imposto de Renda',
+    texto: 'A ficha "Bens e Direitos" do IR tem a situação em 31/12 do ano anterior e do ano atual, e benfeitorias que aumentam o valor. Hoje só temos o valor de aquisição.',
+    onde: 'Ficha de imóveis (e móveis).', link: '#/imoveis' },
+  F3: { titulo: 'Modelo de escritura (aguardando o Carlos/Jessica)',
+    texto: 'Quando o modelo chegar, comparar com os campos atuais para ver o que a IA consegue extrair e o que será preenchido à mão.',
+    onde: 'Ficha de imóveis e botão "Preencher a partir de um documento".', link: '#/imoveis/novo' },
+  F4: { titulo: 'Bens móveis ligados ao restante do sistema',
+    texto: 'Os bens móveis não se ligam ao Financeiro, à Manutenção nem aos Documentos. Hoje não dá para lançar IPVA, seguro ou revisão de um veículo.',
+    onde: 'Detalhe do bem móvel, Financeiro, Manutenção e Documentos.', link: '#/moveis' },
+  F5: { titulo: 'Dados da venda de bem móvel',
+    texto: 'Ao marcar "Vendido", não há data, valor nem comprador.',
+    onde: 'Ficha de bens móveis.', link: '#/moveis' },
+  F6: { titulo: 'Campos de aeronave e embarcação',
+    texto: 'Os códigos 02 e 03 só têm descrição. Faltam os dados de registro de cada um.',
+    onde: 'Ficha de bens móveis.', link: '#/moveis/novo' },
+  F7: { titulo: 'Documentos de bens móveis',
+    texto: '"Ligado a" não tem a opção "Bem móvel", e falta o tipo de documento CRLV.',
+    onde: 'Documentos.', link: '#/documentos/novo' },
+  F8: { titulo: 'Novas categorias no Financeiro',
+    texto: 'ITR (imóvel rural), IPVA, seguro, licenciamento, ITBI e custos de escritura/cartório.',
+    onde: 'Categorias de lançamento.', link: '#/lancamentos/novo' },
+  F9: { titulo: 'Garantia e reajuste na locação',
+    texto: 'Tipo de garantia (caução, fiador, seguro-fiança) e aviso de data de reajuste. O contrato tem índice IGP-M, mas o sistema não avisa quando reajustar.',
+    onde: 'Contratos de locação e Painel.', link: '#/locacoes' },
+  F10: { titulo: 'Situação "Vendido – a receber"',
+    texto: 'A Loja está como "Vendido", mas ainda faltam R$ 105 mil e a escritura. Talvez precise de uma situação intermediária. Depende do ponto 2 (a empresa também vende?).',
+    onde: 'Situação do imóvel.', link: '#/imoveis/7' }
+};
+
 module.exports = {
   grupoImoveis,
   grupoMoveis,
@@ -80,5 +130,7 @@ module.exports = {
   categoriasFinanceiro,
   tiposDocumento,
   ufs,
-  pendencias
+  pendencias,
+  grupoCategoria,
+  itensFaltando
 };

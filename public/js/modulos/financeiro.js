@@ -4,7 +4,7 @@
  * Telas: lista com filtros + resumo do mês, e resumo por imóvel.
  * ⚠️ Energia e água: quem paga nos imóveis alugados ainda será confirmado (ponto 5).
  */
-import { fmtMoeda, fmtData, fmtMes, badge, esc, rotuloImovel, mesAtual, tabelaHtml, selo } from '../util.js';
+import { fmtMoeda, fmtData, fmtMes, badge, esc, rotuloImovel, mesAtual, tabelaHtml, selo, classificarLancamentos } from '../util.js';
 import { cabecalho } from '../crud.js';
 import { imovelDaLocacao } from './locacoes.js';
 
@@ -34,15 +34,26 @@ function abas(ativa) {
   </div>`;
 }
 
-/** Os três quadros: entradas, saídas e saldo. */
-function indicadoresTotais(lista, titulo) {
-  const e = soma(entradas(lista));
-  const s = soma(saidas(lista));
-  return `<p class="texto-suave" style="margin:0 0 8px">${esc(titulo)}</p>
+/**
+ * Quadros do resumo, separando o que é do dia a dia do que só passa pelo caixa:
+ *   Receitas operacionais − Despesas = Resultado operacional
+ *   Aportes do sócio e venda de imóvel: entram no caixa, mas não são receita
+ *   Investimento (parcelas de compra de imóvel): sai do caixa, mas não é despesa
+ *   Saldo de caixa = todas as entradas − todas as saídas
+ */
+export function indicadoresTotais(lista, titulo, tabelas) {
+  const t = classificarLancamentos(lista, tabelas);
+  const cor = (v) => (v >= 0 ? 'valor-entrada' : 'valor-saida');
+  return `${titulo ? `<p class="texto-suave" style="margin:0 0 8px">${esc(titulo)}</p>` : ''}
   <div class="indicadores">
-    <div class="indicador"><div class="rotulo">Total de entradas</div><div class="valor valor-entrada">${fmtMoeda(e)}</div><div class="extra">${entradas(lista).length} lançamento(s)</div></div>
-    <div class="indicador"><div class="rotulo">Total de saídas</div><div class="valor valor-saida">${fmtMoeda(s)}</div><div class="extra">${saidas(lista).length} lançamento(s)</div></div>
-    <div class="indicador"><div class="rotulo">Saldo</div><div class="valor ${e - s >= 0 ? 'valor-entrada' : 'valor-saida'}">${fmtMoeda(e - s)}</div></div>
+    <div class="indicador"><div class="rotulo">Receitas operacionais</div><div class="valor valor-entrada">${fmtMoeda(t.receitas)}</div><div class="extra">aluguel recebido e outras entradas</div></div>
+    <div class="indicador"><div class="rotulo">Despesas</div><div class="valor valor-saida">${fmtMoeda(t.despesas)}</div><div class="extra">sem as parcelas de compra</div></div>
+    <div class="indicador"><div class="rotulo">Resultado operacional</div><div class="valor ${cor(t.resultadoOperacional)}">${fmtMoeda(t.resultadoOperacional)}</div><div class="extra">receitas − despesas</div></div>
+  </div>
+  <div class="indicadores">
+    <div class="indicador"><div class="rotulo">Aportes do sócio e venda de imóvel</div><div class="valor">${fmtMoeda(t.aportes + t.vendas)}</div><div class="extra">aporte ${fmtMoeda(t.aportes)} · venda ${fmtMoeda(t.vendas)} (fora do resultado)</div></div>
+    <div class="indicador"><div class="rotulo">Investimento em imóveis</div><div class="valor">${fmtMoeda(t.investimentos)}</div><div class="extra">parcelas de compra (fora do resultado)</div></div>
+    <div class="indicador"><div class="rotulo">Saldo de caixa</div><div class="valor ${cor(t.saldoCaixa)}">${fmtMoeda(t.saldoCaixa)}</div><div class="extra">todas as entradas − todas as saídas</div></div>
   </div>`;
 }
 
@@ -72,9 +83,10 @@ export default {
   campos: (ctx) => [
     { secao: 'Lançamento', nome: 'tipo', rotulo: 'Tipo', tipo: 'select', obrigatorio: true, opcoes: ['Entrada', 'Saída'],
       formatar: (v) => badge(v, v === 'Entrada' ? 'verde' : 'vermelho') },
-    { secao: 'Lançamento', nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true },
+    { secao: 'Lançamento', nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true, naoFuturo: true,
+      ajuda: 'Data em que foi pago ou recebido (não pode ser depois de hoje).' },
     { secao: 'Lançamento', nome: 'valor', rotulo: 'Valor', tipo: 'moeda', obrigatorio: true },
-    { secao: 'Lançamento', nome: 'categoria', rotulo: 'Categoria', tipo: 'select', obrigatorio: true,
+    { secao: 'Lançamento', nome: 'categoria', rotulo: 'Categoria', tipo: 'select', obrigatorio: true, selo: 'F8',
       opcoes: (r) => (r.tipo ? ctx.tabelas.categoriasFinanceiro[r.tipo] : []),
       ajuda: (r) => (r.tipo ? '' : 'Escolha primeiro o tipo (entrada ou saída).') },
     { secao: 'Lançamento', nome: 'descricao', rotulo: 'Descrição', tipo: 'texto', obrigatorio: true, largo: true },
@@ -98,6 +110,10 @@ export default {
         const [colecao, id] = v.split(':');
         return `<a href="#/${colecao}/${id}">${esc(rotuloContrato(v, ctx))}</a>`;
       } },
+    // Liga o lançamento a uma parcela do contrato de compra e venda (para a conferência do contrato).
+    { secao: 'Vínculos (opcionais)', nome: 'parcelaNumero', rotulo: 'Nº da parcela do contrato', tipo: 'numero', min: 1, passo: 1,
+      mostrarSe: (r) => String(r.contrato || '').startsWith('compras:') && ['Parcela de compra de imóvel', 'Venda de imóvel'].includes(r.categoria),
+      ajuda: 'Deixe em branco se for a entrada.' },
 
     { secao: 'Observações', nome: 'observacoes', rotulo: 'Observações', tipo: 'textarea' }
   ],
@@ -126,7 +142,15 @@ export default {
 
   // Resumo do mês (respeita os filtros escolhidos).
   topoLista: (registros, ctx, estado) =>
-    indicadoresTotais(registros, `Resumo de ${fmtMes(estado.mes)}${estado.tipo || estado.categoria || estado.imovel || estado.busca ? ' (com os filtros aplicados)' : ''}`),
+    indicadoresTotais(registros, `Resumo de ${fmtMes(estado.mes)}${estado.tipo || estado.categoria || estado.imovel || estado.busca ? ' (com os filtros aplicados)' : ''}`, ctx.tabelas),
+
+  // O nº da parcela precisa existir no contrato escolhido.
+  validar: (r, ctx) => {
+    if (!r.parcelaNumero || !String(r.contrato || '').startsWith('compras:')) return [];
+    const contrato = ctx.porId('compras', r.contrato.split(':')[1]);
+    const qtd = (contrato?.parcelas || []).length;
+    return Number(r.parcelaNumero) > qtd ? [`O contrato escolhido tem ${qtd} parcela(s); não existe a parcela ${r.parcelaNumero}.`] : [];
+  },
 
   vinculos: (r, ctx) => {
     const docs = ctx.dados.documentos.filter((d) => d.vinculoTipo === 'lancamentos' && d.vinculoId === r.id).length;
@@ -156,16 +180,16 @@ export function renderResumoImoveis(ctx, el) {
     const lancamentos = ctx.dados.lancamentos.filter((l) => !mesResumo || l.data.startsWith(mesResumo));
 
     // Uma linha por imóvel + uma linha para despesas/receitas gerais (sem imóvel).
-    const linhas = ctx.dados.imoveis.map((im) => {
-      const doImovel = lancamentos.filter((l) => l.imovelId === im.id);
-      return { id: im.id, nome: rotuloImovel(im, ctx.tabelas), situacao: im.situacao, receita: soma(entradas(doImovel)), despesa: soma(saidas(doImovel)), qtd: doImovel.length };
-    });
-    const gerais = lancamentos.filter((l) => !l.imovelId);
-    linhas.push({ id: null, nome: 'Sem imóvel (gerais: contabilidade, aporte do sócio, aluguel pago de terceiros etc.)', situacao: '', receita: soma(entradas(gerais)), despesa: soma(saidas(gerais)), qtd: gerais.length });
-    linhas.forEach((l) => { l.resultado = l.receita - l.despesa; });
-
-    const totalReceita = soma(entradas(lancamentos));
-    const totalDespesa = soma(saidas(lancamentos));
+    // Parcela de compra = INVESTIMENTO no imóvel: aparece em coluna própria e não entra no resultado.
+    // Aporte do sócio e venda de imóvel também ficam fora do resultado.
+    const linha = (id, nome, lista) => {
+      const t = classificarLancamentos(lista, ctx.tabelas);
+      return { id, nome, qtd: lista.length, receita: t.receitas, despesa: t.despesas, resultado: t.resultadoOperacional,
+        investimento: t.investimentos, foraResultado: t.aportes + t.vendas };
+    };
+    const linhas = ctx.dados.imoveis.map((im) => linha(im.id, rotuloImovel(im, ctx.tabelas), lancamentos.filter((l) => l.imovelId === im.id)));
+    linhas.push(linha(null, 'Sem imóvel (gerais: contabilidade, aporte do sócio, aluguel pago de terceiros etc.)', lancamentos.filter((l) => !l.imovelId)));
+    const total = linha(null, 'Total', lancamentos);
 
     el.innerHTML = `
       ${cabecalho({ titulo: 'Financeiro – resumo por imóvel', subtitulo: 'Quanto cada imóvel rendeu e custou no período.', selos: [5], ctx,
@@ -177,17 +201,21 @@ export function renderResumoImoveis(ctx, el) {
           ${mesesDisponiveis(ctx).map((m) => `<option value="${esc(m.valor)}" ${m.valor === mesResumo ? 'selected' : ''}>${esc(m.rotulo)}</option>`).join('')}
         </select></label>
       </div>
-      ${indicadoresTotais(lancamentos, `Período: ${fmtMes(mesResumo)}`)}
+      ${indicadoresTotais(lancamentos, `Período: ${fmtMes(mesResumo)}`, ctx.tabelas)}
       ${tabelaHtml([
         { rotulo: 'Imóvel', valor: (l) => (l.id ? `<a href="#/imoveis/${l.id}">${esc(l.nome)}</a>` : `<em>${esc(l.nome)}</em>`) },
         { rotulo: 'Lançamentos', valor: (l) => l.qtd, classe: 'num' },
         { rotulo: 'Receita', valor: (l) => `<span class="valor-entrada">${fmtMoeda(l.receita)}</span>`, classe: 'num' },
         { rotulo: 'Despesas', valor: (l) => `<span class="valor-saida">${fmtMoeda(l.despesa)}</span>`, classe: 'num' },
-        { rotulo: 'Resultado', valor: (l) => `<strong class="${l.resultado >= 0 ? 'valor-entrada' : 'valor-saida'}">${fmtMoeda(l.resultado)}</strong>`, classe: 'num' }
+        { rotulo: 'Resultado', valor: (l) => `<strong class="${l.resultado >= 0 ? 'valor-entrada' : 'valor-saida'}">${fmtMoeda(l.resultado)}</strong>`, classe: 'num' },
+        { rotulo: 'Investimento (parcelas de compra)', valor: (l) => (l.investimento ? fmtMoeda(l.investimento) : '<span class="texto-suave">—</span>'), classe: 'num' },
+        { rotulo: 'Aporte / venda de imóvel', valor: (l) => (l.foraResultado ? fmtMoeda(l.foraResultado) : '<span class="texto-suave">—</span>'), classe: 'num' }
       ], linhas, {
-        rodape: `<tr><td>Total</td><td class="num">${lancamentos.length}</td><td class="num">${fmtMoeda(totalReceita)}</td><td class="num">${fmtMoeda(totalDespesa)}</td><td class="num">${fmtMoeda(totalReceita - totalDespesa)}</td></tr>`
+        rodape: `<tr><td>Total</td><td class="num">${total.qtd}</td><td class="num">${fmtMoeda(total.receita)}</td><td class="num">${fmtMoeda(total.despesa)}</td>
+          <td class="num">${fmtMoeda(total.resultado)}</td><td class="num">${fmtMoeda(total.investimento)}</td><td class="num">${fmtMoeda(total.foraResultado)}</td></tr>`
       })}
-      <p class="texto-suave">Os aluguéis pagos de imóveis de terceiros que não estão no cadastro entram na linha "Sem imóvel".</p>`;
+      <p class="texto-suave">Resultado = receita − despesas. Parcelas de compra são investimento no imóvel e aparecem à parte, sem descontar do resultado.
+        Aporte do sócio e venda de imóvel também ficam fora do resultado. Os aluguéis pagos de imóveis de terceiros que não estão no cadastro entram na linha "Sem imóvel".</p>`;
 
     el.querySelector('#mes-resumo').addEventListener('change', (e) => { mesResumo = e.target.value; desenhar(); });
   };

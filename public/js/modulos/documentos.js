@@ -36,11 +36,11 @@ export default {
   campos: (ctx) => [
     { secao: 'Documento', nome: 'nome', rotulo: 'Nome do documento', tipo: 'texto', obrigatorio: true, largo: true },
     { secao: 'Documento', nome: 'tipo', rotulo: 'Tipo', tipo: 'select', obrigatorio: true, opcoes: ctx.tabelas.tiposDocumento },
-    { secao: 'Documento', nome: 'data', rotulo: 'Data', tipo: 'data' },
+    { secao: 'Documento', nome: 'data', rotulo: 'Data', tipo: 'data', naoFuturo: true },
     { secao: 'Documento', nome: '_arquivo', tipo: 'info',
       texto: '📎 Envio do arquivo: não disponível no protótipo. Na versão final, o arquivo será anexado aqui (e, no futuro, lido por IA).' },
 
-    { secao: 'Vínculo', nome: 'vinculoTipo', rotulo: 'Ligado a', tipo: 'select', opcoes: TIPOS_VINCULO, limpar: ['vinculoId'],
+    { secao: 'Vínculo', nome: 'vinculoTipo', rotulo: 'Ligado a', tipo: 'select', opcoes: TIPOS_VINCULO, limpar: ['vinculoId'], selo: 'F7',
       formatar: (v) => esc(nomeVinculo(v)) },
     { secao: 'Vínculo', nome: 'vinculoId', tipo: 'ref', obrigatorio: true, largo: true,
       ref: (r) => r.vinculoTipo || null,

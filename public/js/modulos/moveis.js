@@ -2,7 +2,7 @@
  * MÓDULO: FICHA DE BENS MÓVEIS (Grupo 02)
  * Campos de veículo (marca, modelo, ano, placa, RENAVAM) só aparecem no código 01.
  */
-import { fmtMoeda, badge, esc } from '../util.js';
+import { fmtMoeda, badge, esc, selo } from '../util.js';
 
 const VEICULO = '01'; // 01 – Veículo automotor terrestre
 const ehVeiculo = (r) => r.codigo === VEICULO;
@@ -12,6 +12,7 @@ export default {
   titulo: 'Bens móveis',
   singular: 'bem móvel',
   subtitulo: 'Grupo 02 – Bens Móveis (ex.: 01 – Veículo automotor terrestre)',
+  selos: ['F1'], // falta o "dono do bem" (empresa do grupo)
 
   rotulo: (r) => `${r.descricao}${r.placa ? ` (${r.placa})` : ''}`,
   busca: (r) => [r.descricao, r.marca, r.modelo, r.placa, r.renavam, r.situacao].join(' '),
@@ -19,20 +20,22 @@ export default {
   novo: () => ({ codigo: VEICULO, situacao: 'Ativo' }),
 
   campos: (ctx) => [
-    { secao: 'Identificação', nome: 'codigo', rotulo: 'Grupo/Código', tipo: 'select', obrigatorio: true, largo: true,
+    { secao: 'Identificação', nome: 'codigo', rotulo: 'Grupo/Código', tipo: 'select', obrigatorio: true, largo: true, selo: 'F6',
       opcoes: ctx.tabelas.grupoMoveis.map((g) => ({ valor: g.codigo, rotulo: `${g.codigo} – ${g.nome}` })) },
     { secao: 'Identificação', nome: 'descricao', rotulo: 'Descrição', tipo: 'texto', obrigatorio: true, largo: true },
-    { secao: 'Identificação', nome: 'situacao', rotulo: 'Situação', tipo: 'select', obrigatorio: true, opcoes: ['Ativo', 'Vendido'] },
+    { secao: 'Identificação', nome: 'situacao', rotulo: 'Situação', tipo: 'select', obrigatorio: true, opcoes: ['Ativo', 'Vendido'], selo: 'F5' },
 
     { secao: 'Dados do veículo', nome: 'marca', rotulo: 'Marca', tipo: 'texto', mostrarSe: ehVeiculo },
     { secao: 'Dados do veículo', nome: 'modelo', rotulo: 'Modelo', tipo: 'texto', mostrarSe: ehVeiculo },
-    { secao: 'Dados do veículo', nome: 'ano', rotulo: 'Ano', tipo: 'numero', min: 1900, max: 2100, passo: 1, mostrarSe: ehVeiculo,
+    { secao: 'Dados do veículo', nome: 'ano', rotulo: 'Ano', tipo: 'numero', min: 1900, max: new Date().getFullYear() + 1, passo: 1, mostrarSe: ehVeiculo,
       formatar: (v) => esc(v ?? '—') },
-    { secao: 'Dados do veículo', nome: 'placa', rotulo: 'Placa', tipo: 'texto', mostrarSe: ehVeiculo, placeholder: 'AAA0A00' },
-    { secao: 'Dados do veículo', nome: 'renavam', rotulo: 'RENAVAM', tipo: 'texto', mostrarSe: ehVeiculo },
+    { secao: 'Dados do veículo', nome: 'placa', rotulo: 'Placa', tipo: 'texto', mostrarSe: ehVeiculo, placeholder: 'AAA0A00',
+      formato: { regex: /^[A-Za-z]{3}-?\d[A-Za-z0-9]\d{2}$/, mensagem: 'use o formato AAA0A00 (Mercosul) ou AAA-0000.' } },
+    { secao: 'Dados do veículo', nome: 'renavam', rotulo: 'RENAVAM', tipo: 'texto', mostrarSe: ehVeiculo,
+      formato: { regex: /^\d{9,11}$/, mensagem: 'informe só números (9 a 11 dígitos).' } },
 
-    { secao: 'Aquisição', nome: 'dataAquisicao', rotulo: 'Data de aquisição', tipo: 'data' },
-    { secao: 'Aquisição', nome: 'valorAquisicao', rotulo: 'Valor de aquisição', tipo: 'moeda' },
+    { secao: 'Aquisição', nome: 'dataAquisicao', rotulo: 'Data de aquisição', tipo: 'data', naoFuturo: true },
+    { secao: 'Aquisição', nome: 'valorAquisicao', rotulo: 'Valor de aquisição', tipo: 'moeda', positivo: true },
 
     { secao: 'Observações', nome: 'observacoes', rotulo: 'Observações', tipo: 'textarea' }
   ],
@@ -50,5 +53,9 @@ export default {
     { nome: 'codigo', rotulo: 'Código', opcoes: ctx.tabelas.grupoMoveis.map((g) => ({ valor: g.codigo, rotulo: `${g.codigo} – ${g.nome.split(':')[0]}` })),
       aplicar: (r, v) => r.codigo === v },
     { nome: 'situacao', rotulo: 'Situação', opcoes: ['Ativo', 'Vendido'], aplicar: (r, v) => r.situacao === v }
-  ]
+  ],
+
+  // O bem móvel ainda não se liga ao Financeiro, à Manutenção nem aos Documentos (item F4).
+  detalheExtra: (r, ctx) => `<div class="cartao"><h2><span class="titulo-secao">Financeiro, manutenção e documentos ${selo('F4', ctx.tabelas)}</span></h2>
+    <p class="texto-suave" style="margin:0">Ainda não é possível ligar lançamentos (IPVA, seguro, revisão), manutenções ou documentos a um bem móvel.</p></div>`
 };

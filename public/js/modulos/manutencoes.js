@@ -8,6 +8,7 @@ export default {
   colecao: 'manutencoes',
   titulo: 'Manutenção',
   singular: 'manutenção',
+  feminino: true, // "Nova manutenção", "salva", "excluída"
   subtitulo: 'Versão simples: imóvel, data, descrição, prestador, valor e situação.',
   selos: [3],
 
@@ -22,7 +23,7 @@ export default {
     { nome: 'situacao', rotulo: 'Situação', tipo: 'select', obrigatorio: true, opcoes: ['Pendente', 'Concluída'] },
     { nome: 'descricao', rotulo: 'Descrição', tipo: 'texto', obrigatorio: true, largo: true },
     { nome: 'prestador', rotulo: 'Prestador', tipo: 'texto' },
-    { nome: 'valor', rotulo: 'Valor', tipo: 'moeda' },
+    { nome: 'valor', rotulo: 'Valor', tipo: 'moeda', positivo: true },
     { nome: 'observacoes', rotulo: 'Observações', tipo: 'textarea' }
   ],
 

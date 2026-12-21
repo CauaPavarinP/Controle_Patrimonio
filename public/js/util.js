@@ -89,8 +89,14 @@ export function badge(texto, cor = 'cinza') {
  * Passe o mouse para ver a pergunta; clique para abrir a lista completa.
  */
 export function selo(numero, tabelas) {
-  const pergunta = tabelas?.pendencias?.[numero] || '';
-  return `<a class="selo" href="#/pendencias" title="A confirmar com o Carlos (ponto ${numero}): ${esc(pergunta)}">⚠ A confirmar</a>`;
+  // Vários selos de uma vez: selo([2, 'F10'], tabelas)
+  if (Array.isArray(numero)) return numero.map((n) => selo(n, tabelas)).join(' ');
+  // Itens F1, F2... = coisas que ainda não estão no protótipo (a decidir com o Carlos).
+  const item = tabelas?.itensFaltando?.[numero];
+  const dica = item
+    ? `A decidir com o Carlos (${numero}): ${item.titulo}. ${item.texto}`
+    : `A confirmar com o Carlos (ponto ${numero}): ${tabelas?.pendencias?.[numero] || ''}`;
+  return `<a class="selo" href="#/pendencias" title="${esc(dica)}">⚠ A confirmar</a>`;
 }
 
 /** Botão de "voltar para a lista". */
@@ -201,6 +207,57 @@ export function totaisCompra(contrato) {
   };
 }
 
+// ---------- Financeiro: como cada lançamento entra nos resumos ----------
+
+/** Grupo da categoria: 'receita', 'despesa', 'aporte', 'venda' ou 'investimento' (ver src/tabelas.js). */
+export function grupoDoLancamento(l, tabelas) {
+  return tabelas.grupoCategoria[l.categoria] || (l.tipo === 'Entrada' ? 'receita' : 'despesa');
+}
+
+/**
+ * Separa os lançamentos para os resumos:
+ *   receitas (aluguel recebido, outras entradas) − despesas = RESULTADO OPERACIONAL
+ *   aportes do sócio e vendas de imóvel: entram no caixa, mas não são receita do dia a dia
+ *   investimentos (parcelas de compra de imóvel): saem do caixa, mas não são custo
+ *   SALDO DE CAIXA = todas as entradas − todas as saídas
+ */
+export function classificarLancamentos(lista, tabelas) {
+  const t = { receitas: 0, despesas: 0, aportes: 0, vendas: 0, investimentos: 0, entradas: 0, saidas: 0 };
+  const chave = { receita: 'receitas', despesa: 'despesas', aporte: 'aportes', venda: 'vendas', investimento: 'investimentos' };
+  for (const l of lista) {
+    const valor = Number(l.valor || 0);
+    t[chave[grupoDoLancamento(l, tabelas)]] += valor;
+    if (l.tipo === 'Entrada') t.entradas += valor; else t.saidas += valor;
+  }
+  t.resultadoOperacional = t.receitas - t.despesas;
+  t.saldoCaixa = t.entradas - t.saidas;
+  return t;
+}
+
+// ---------- Aluguel do mês em atraso ----------
+
+/**
+ * Regra: contrato de locação ATIVO, o dia de vencimento deste mês já passou (hoje é depois dele)
+ * e não existe lançamento de aluguel (recebido para "Proprietário", pago para "Terceiros")
+ * ligado ao contrato com data neste mês -> aluguel atrasado.
+ * Só confere o MÊS ATUAL (o financeiro do protótipo é manual e começa em nov/2026).
+ * Retorna null (em dia / não se aplica) ou { vencimento: 'aaaa-mm-dd', aReceber: true|false }.
+ */
+export function aluguelAtrasado(locacao, lancamentos, hoje = hojeISO()) {
+  if (locacao.situacao !== 'Ativo' || !locacao.diaVencimento) return null;
+  const mes = hoje.slice(0, 7);
+  const [ano, m] = mes.split('-').map(Number);
+  const ultimoDia = new Date(ano, m, 0).getDate();
+  const vencimento = `${mes}-${String(Math.min(Number(locacao.diaVencimento), ultimoDia)).padStart(2, '0')}`;
+  if (hoje <= vencimento) return null; // ainda não venceu
+  // Contrato precisa estar em vigor no dia do vencimento.
+  if ((locacao.dataInicio && locacao.dataInicio > vencimento) || (locacao.dataFim && locacao.dataFim < vencimento)) return null;
+  const aReceber = locacao.tipo !== 'Terceiros';
+  const categoria = aReceber ? 'Aluguel recebido' : 'Aluguel pago';
+  const temLancamento = lancamentos.some((l) => l.contrato === `locacoes:${locacao.id}` && l.categoria === categoria && l.data.startsWith(mes));
+  return temLancamento ? null : { vencimento, aReceber };
+}
+
 /** Uma locação está "vencendo" se está ativa e termina nos próximos 60 dias. */
 export const DIAS_ALERTA_LOCACAO = 60;
 export function locacaoVencendo(locacao) {
@@ -236,6 +293,14 @@ export function aplicarMascaraMoeda(input) {
   const digitos = input.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 13);
   input.value = digitos ? formatoMascara.format(Number(digitos) / 100) : '';
   return lerValorMascara(input.value);
+}
+
+// ---------- Máscara de CEP (00000-000) ----------
+
+/** Deixa só números e coloca o hífen: 87000101 -> "87000-101". */
+export function aplicarMascaraCep(input) {
+  const d = input.value.replace(/\D/g, '').slice(0, 8);
+  input.value = d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
 }
 
 // ---------- Máscara de datas dd/mm/aaaa (campos de digitação) ----------

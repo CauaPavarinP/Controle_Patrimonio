@@ -39,6 +39,8 @@ function lerArquivo() {
   const dados = JSON.parse(fs.readFileSync(ARQUIVO_DADOS, 'utf8'));
   // Garante que todas as coleções existem, mesmo que o arquivo esteja incompleto.
   for (const c of COLECOES) dados[c] = dados[c] || [];
+  // Arquivo criado antes da troca do nome da situação: converte na leitura.
+  for (const im of dados.imoveis) if (im.situacao === 'Alugado para terceiros') im.situacao = 'Locado a inquilino';
   return dados;
 }
 

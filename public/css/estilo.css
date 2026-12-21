@@ -209,3 +209,7 @@ a.indicador:hover { text-decoration: none; border-color: #93c5fd; }
 .lista-pendencias { list-style: none; padding: 0; margin: 0; }
 .lista-pendencias li { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--cor-borda); }
 .lista-pendencias .numero { background: #fff4d6; color: #8a5a00; border-radius: 50%; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+
+/* Seção "O que pode estar faltando" (itens F1, F2...) */
+.titulo-faltando { font-size: 18px; margin: 26px 0 4px; }
+.lista-faltando .numero { border-radius: 8px; width: 40px; background: #eef2ff; color: #3730a3; }

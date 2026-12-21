@@ -3,7 +3,7 @@
  * Reúne as perguntas em aberto com o Carlos (seção 7 do documento) e onde cada uma aparece.
  * Serve de roteiro para a apresentação.
  */
-import { esc } from '../util.js';
+import { esc, selo } from '../util.js';
 import { cabecalho } from '../crud.js';
 
 // Onde cada ponto aparece no protótipo (para facilitar mostrar na apresentação).
@@ -25,6 +25,20 @@ export function renderPendencias(ctx, el) {
           <span class="numero">${n}</span>
           <div><strong>${esc(pergunta)}</strong><br>
             <span class="texto-suave">Onde aparece: <a href="${ONDE[n][1]}">${esc(ONDE[n][0])}</a></span></div>
+        </li>`).join('')}
+      </ul>
+    </div>
+
+    <h2 class="titulo-faltando">O que pode estar faltando (para decidir com o Carlos)</h2>
+    <p class="subtitulo">Itens que ainda não estão no protótipo. Marcar o que entra na próxima versão.
+      Nas telas, eles também aparecem com o selo ${selo('F1', ctx.tabelas)} no lugar onde entrariam.</p>
+    <div class="cartao">
+      <ul class="lista-pendencias lista-faltando">
+        ${Object.entries(ctx.tabelas.itensFaltando).map(([codigo, item]) => `<li>
+          <span class="numero">${esc(codigo)}</span>
+          <div><strong>${esc(item.titulo)}</strong><br>
+            ${esc(item.texto)}<br>
+            <span class="texto-suave">Onde entraria: <a href="${item.link}">${esc(item.onde)}</a></span></div>
         </li>`).join('')}
       </ul>
     </div>`;
