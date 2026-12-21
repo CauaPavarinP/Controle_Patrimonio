@@ -1,7 +1,7 @@
 /**
  * PAINEL INICIAL (DASHBOARD)
- * Visão geral: quantidades, imóveis por situação, contratos vencendo,
- * compras com saldo a pagar e o resultado financeiro do mês.
+ * Visão geral: quantidades, quadro "Atenção" (o que precisa de ação, por prioridade),
+ * resultado financeiro do mês, imóveis por situação, contratos vencendo e compras com saldo.
  */
 import { fmtMoeda, fmtData, fmtMes, badge, esc, rotuloImovel, mesAtual, diasAte, totaisCompra,
   barraProgresso, tabelaHtml, locacaoVencendo, DIAS_ALERTA_LOCACAO, aluguelAtrasado } from '../util.js';
@@ -34,6 +34,40 @@ export function renderPainel(ctx, el) {
   const totalAtraso = (lista) => fmtMoeda(lista.reduce((s, x) => s + Number(x.l.valorAluguel || 0), 0));
   const qtdPerguntas = Object.keys(ctx.tabelas.pendencias).length;
   const qtdItens = Object.keys(ctx.tabelas.itensFaltando).length;
+  const nomesImoveis = (lista) => lista.map((x) => esc(imovelDaLocacao(x.l, ctx).split(' · ')[0])).join(', ');
+  const parcelasVencidas = comSaldo.reduce((s, c) => s + totaisCompra(c).qtdVencidas, 0);
+  const proximoVencimento = vencendo[0];
+
+  // --- Quadro "Atenção": uma linha por assunto, no mesmo formato das outras tabelas do painel ---
+  // prioridade: 1 = urgente (vermelho), 2 = atenção (amarelo), 3 = acompanhar (azul), 4 = informativo (cinza).
+  // Linhas sem ocorrência aparecem como "Em dia" no fim da lista.
+  const PRIORIDADE = {
+    1: badge('Urgente', 'vermelho'), 2: badge('Atenção', 'amarelo'), 3: badge('Acompanhar', 'azul'), 4: badge('Informativo', 'cinza')
+  };
+  const itensAtencao = [
+    { prioridade: 1, qtd: aReceber.length, assunto: 'Aluguel a receber em atraso', href: '#/locacoes?aluguel=atrasado',
+      detalhe: aReceber.length ? nomesImoveis(aReceber) : 'Nenhum aluguel a receber em atraso',
+      valor: aReceber.length ? `${totalAtraso(aReceber)}<br><span class="texto-suave">a receber</span>` : '' },
+    { prioridade: 1, qtd: aPagar.length, assunto: 'Aluguel a pagar em atraso', href: '#/locacoes?aluguel=atrasado',
+      detalhe: aPagar.length ? nomesImoveis(aPagar) : 'Nenhum aluguel a pagar em atraso',
+      valor: aPagar.length ? `${totalAtraso(aPagar)}<br><span class="texto-suave">a pagar</span>` : '' },
+    { prioridade: 2, qtd: vencendo.length, assunto: `Contrato de locação vencendo (${DIAS_ALERTA_LOCACAO} dias)`, href: '#/locacoes?prazo=vencendo',
+      detalhe: proximoVencimento
+        ? `Próximo: ${esc(imovelDaLocacao(proximoVencimento, ctx).split(' · ')[0])} em ${fmtData(proximoVencimento.dataFim)} (${diasAte(proximoVencimento.dataFim)} dias)`
+        : 'Nenhum contrato vencendo', valor: '' },
+    { prioridade: 2, qtd: comSaldo.length, assunto: 'Compra e venda com saldo em aberto', href: '#/compras?saldo=aberto',
+      detalhe: comSaldo.length
+        ? `${comSaldo.map((c) => `${esc(c.tipo)}: ${esc(rotuloImovel(ctx.porId('imoveis', c.imovelId), ctx.tabelas).split(' · ')[0])}`).join(', ')}${parcelasVencidas ? ` · <span class="valor-saida">${parcelasVencidas} parcela(s) vencida(s)</span>` : ''}`
+        : 'Nenhum saldo em aberto',
+      valor: comSaldo.length ? `${fmtMoeda(totalAPagar)}<br><span class="texto-suave">a pagar em compras</span>` : '' },
+    { prioridade: 3, qtd: manutAbertas.length, assunto: 'Manutenção em aberto', href: '#/manutencoes?situacao=aberto',
+      detalhe: manutAbertas.length ? `${manutPendentes} pendente(s) · ${manutAndamento} em andamento` : 'Nenhuma manutenção em aberto',
+      valor: manutAbertas.length ? `${fmtMoeda(manutAbertas.reduce((s, m) => s + Number(m.valor || 0), 0))}<br><span class="texto-suave">orçado</span>` : '' },
+    { prioridade: 4, qtd: qtdPerguntas + qtdItens, assunto: 'A decidir com o Carlos', href: '#/pendencias',
+      detalhe: `${qtdPerguntas} pergunta(s) em aberto + ${qtdItens} item(ns) que podem estar faltando`, valor: '' }
+  ];
+  // Primeiro o que tem ocorrência (por prioridade); depois o que está em dia.
+  itensAtencao.sort((a, b) => (b.qtd > 0) - (a.qtd > 0) || a.prioridade - b.prioridade);
 
   el.innerHTML = `
     ${cabecalho({ titulo: 'Painel', subtitulo: `Visão geral do patrimônio · mês de referência: ${fmtMes(mes)}`, ctx })}
@@ -45,33 +79,28 @@ export function renderPainel(ctx, el) {
         <div class="extra">${moveis.filter((m) => m.situacao === 'Ativo').length} ativos</div></a>
     </div>
 
+    <div class="cartao cartao-atencao">
+      <h2>Atenção</h2>
+      ${tabelaHtml([
+        { rotulo: 'Prioridade', valor: (a) => (a.qtd ? PRIORIDADE[a.prioridade] : badge('Em dia', 'verde')) },
+        { rotulo: 'Assunto', valor: (a) => `<strong>${esc(a.assunto)}</strong>` },
+        { rotulo: 'Qtd.', valor: (a) => `<span class="qtd-atencao">${a.qtd}</span>`, classe: 'num' },
+        { rotulo: 'Detalhe', valor: (a) => a.detalhe },
+        { rotulo: 'Valor', valor: (a) => a.valor || '<span class="texto-suave">—</span>', classe: 'num' },
+        { rotulo: '', valor: (a) => `<a href="${a.href}">Ver →</a>`, classe: 'num' }
+      ], itensAtencao, { href: (a) => a.href, classeLinha: (a) => (a.qtd ? `atencao-${a.prioridade}` : 'atencao-em-dia') })}
+    </div>
+
     <h2 style="margin:18px 0 8px;font-size:16px">Financeiro de ${fmtMes(mes)} <a class="btn btn-pequeno" href="#/lancamentos">Ver lançamentos</a></h2>
     ${indicadoresTotais(doMes, '', ctx.tabelas)}
 
-    <div class="painel-colunas">
-      <div class="cartao">
-        <h2>Imóveis por situação</h2>
-        <div class="barras">
-          ${porSituacao.map((s) => `<div class="barra-linha">
-            <span>${badge(s.situacao, corSituacaoImovel[s.situacao])}</span>
-            <div class="barra-fundo"><div style="width:${(s.qtd / maior) * 100}%"></div></div>
-            <strong class="num">${s.qtd}</strong></div>`).join('')}
-        </div>
-      </div>
-
-      <div class="cartao">
-        <h2>Atenção</h2>
-        <ul style="margin:0;padding-left:18px;line-height:1.9">
-          ${aReceber.length ? `<li class="valor-saida"><strong><a href="#/locacoes?aluguel=atrasado">${aReceber.length} aluguel(éis) a receber em atraso</a></strong>
-            (${totalAtraso(aReceber)}): ${aReceber.map((x) => esc(imovelDaLocacao(x.l, ctx).split(' · ')[0])).join(', ')}</li>` : ''}
-          ${aPagar.length ? `<li class="valor-saida"><strong><a href="#/locacoes?aluguel=atrasado">${aPagar.length} aluguel(éis) a pagar em atraso</a></strong> (${totalAtraso(aPagar)})</li>` : ''}
-          <li><a href="#/locacoes">${vencendo.length} contrato(s) de locação</a> vencendo em até ${DIAS_ALERTA_LOCACAO} dias</li>
-          <li><a href="#/compras">${comSaldo.length} contrato(s) de compra e venda</a> com saldo em aberto
-            (${fmtMoeda(totalAPagar)} a pagar em compras)</li>
-          <li><a href="#/manutencoes?situacao=aberto">${manutAbertas.length} manutenção(ões) em aberto</a>
-            (${manutPendentes} pendente(s), ${manutAndamento} em andamento)</li>
-          <li><a href="#/pendencias">${qtdPerguntas} perguntas + ${qtdItens} itens</a> a decidir com o Carlos</li>
-        </ul>
+    <div class="cartao">
+      <h2>Imóveis por situação</h2>
+      <div class="barras">
+        ${porSituacao.map((s) => `<div class="barra-linha">
+          <span>${badge(s.situacao, corSituacaoImovel[s.situacao])}</span>
+          <div class="barra-fundo"><div style="width:${(s.qtd / maior) * 100}%"></div></div>
+          <strong class="num">${s.qtd}</strong></div>`).join('')}
       </div>
     </div>
 
