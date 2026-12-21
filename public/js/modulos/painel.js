@@ -20,6 +20,17 @@ export function renderPainel(ctx, el) {
   const porSituacao = ctx.tabelas.situacoesImovel.map((s) => ({ situacao: s, qtd: imoveis.filter((i) => i.situacao === s).length }));
   const maior = Math.max(1, ...porSituacao.map((s) => s.qtd));
 
+  // --- Resumo do patrimônio (embaixo das barras): só o que ainda é da empresa (sem os vendidos) ---
+  const noPatrimonio = imoveis.filter((i) => i.situacao !== 'Vendido');
+  const urbanos = noPatrimonio.filter((i) => i.localizacao === 'Urbano').length;
+  const rurais = noPatrimonio.filter((i) => i.localizacao === 'Rural').length;
+  const valorImoveis = noPatrimonio.reduce((s, i) => s + Number(i.valorAquisicao || 0), 0);
+  const locacoesAtivas = locacoes.filter((l) => l.situacao === 'Ativo');
+  const aluguelReceber = locacoesAtivas.filter((l) => l.tipo !== 'Terceiros').reduce((s, l) => s + Number(l.valorAluguel || 0), 0);
+  const aluguelPagar = locacoesAtivas.filter((l) => l.tipo === 'Terceiros').reduce((s, l) => s + Number(l.valorAluguel || 0), 0);
+  const moveisAtivos = moveis.filter((m) => m.situacao === 'Ativo');
+  const valorMoveis = moveisAtivos.reduce((s, m) => s + Number(m.valorAquisicao || 0), 0);
+
   // --- Alertas ---
   const vencendo = locacoes.filter(locacaoVencendo).sort((a, b) => a.dataFim.localeCompare(b.dataFim));
   const comSaldo = compras.filter((c) => totaisCompra(c).falta > 0);
@@ -83,7 +94,7 @@ export function renderPainel(ctx, el) {
     ${indicadoresTotais(doMes, '', ctx.tabelas)}
 
     <div class="painel-colunas">
-      <div class="cartao">
+      <div class="cartao cartao-imoveis-situacao">
         <h2>Imóveis por situação</h2>
         <div class="barras">
           ${porSituacao.map((s) => `<div class="barra-linha">
@@ -91,9 +102,22 @@ export function renderPainel(ctx, el) {
             <div class="barra-fundo"><div style="width:${(s.qtd / maior) * 100}%"></div></div>
             <strong class="num">${s.qtd}</strong></div>`).join('')}
         </div>
+
+        <h3 class="titulo-resumo">Resumo do patrimônio <span class="texto-suave">(sem os vendidos)</span></h3>
+        <dl class="resumo-patrimonio">
+          <div><dt>Imóveis no patrimônio</dt>
+            <dd><a href="#/imoveis">${noPatrimonio.length}</a> <span class="texto-suave">· ${urbanos} urbano(s) · ${rurais} rural(is)</span></dd></div>
+          <div><dt>Valor de aquisição dos imóveis</dt><dd>${fmtMoeda(valorImoveis)}</dd></div>
+          <div><dt>Aluguéis por mês (contratos ativos)</dt>
+            <dd><span class="valor-entrada">${fmtMoeda(aluguelReceber)} a receber</span>
+              ${aluguelPagar ? `<br><span class="valor-saida">${fmtMoeda(aluguelPagar)} a pagar</span>` : ''}</dd></div>
+          <div><dt>Bens móveis (veículos)</dt>
+            <dd><a href="#/moveis">${moveisAtivos.length} ativo(s)</a> <span class="texto-suave">· ${moveis.length - moveisAtivos.length} vendido(s)</span>
+              <br><span class="texto-suave">${fmtMoeda(valorMoveis)} de valor de aquisição</span></dd></div>
+        </dl>
       </div>
 
-      <!-- Quadro "Atenção": metade da largura, ao lado de "Imóveis por situação".
+      <!-- Quadro "Atenção": metade da largura, ao lado de "Imóveis por situação" (que tem o resumo do patrimônio embaixo).
            O detalhe fica embaixo do assunto (letra menor) para caber sem apertar. -->
       <div class="cartao cartao-atencao">
         <h2>Atenção</h2>
