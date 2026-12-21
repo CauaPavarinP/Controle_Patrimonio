@@ -234,3 +234,15 @@ tr.atencao-em-dia { color: var(--cor-texto-suave); }
 tr.atencao-em-dia td:first-child { border-left-color: #22c55e; }
 .qtd-atencao { font-size: 18px; font-weight: 700; }
 tr.atencao-em-dia .qtd-atencao { font-size: 14px; font-weight: 400; }
+
+/* Painel: resumo do patrimônio, embaixo das barras de "Imóveis por situação" */
+.titulo-resumo { font-size: 14px; margin: 22px 0 6px; padding-top: 14px; border-top: 1px solid var(--cor-borda); }
+.titulo-resumo .texto-suave { font-weight: 400; font-size: 12px; }
+/* O cartão acompanha a altura do "Atenção": as linhas do resumo se distribuem no espaço que sobrar. */
+.cartao-imoveis-situacao { display: flex; flex-direction: column; }
+.resumo-patrimonio { margin: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+.resumo-patrimonio > div { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--cor-borda); align-items: baseline; }
+.resumo-patrimonio > div:last-child { border-bottom: 0; }
+.resumo-patrimonio dt { color: var(--cor-texto-suave); font-size: 13px; }
+.resumo-patrimonio dd { margin: 0; text-align: right; font-weight: 600; }
+.resumo-patrimonio dd .texto-suave { font-weight: 400; font-size: 12px; }
