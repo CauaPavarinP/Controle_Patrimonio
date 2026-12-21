@@ -12,7 +12,7 @@ export default {
   titulo: 'Bens móveis',
   singular: 'bem móvel',
   subtitulo: 'Veículos – Grupo 02 – Bens Móveis, código 01 (veículo automotor terrestre: carro, moto, caminhão)',
-  selos: ['F1'], // falta o "dono do bem" (empresa do grupo)
+  selos: ['F1'], // F1: empresa só ou grupo? (se for grupo, falta a empresa dona do bem)
 
   rotulo: (r) => `${r.descricao}${r.placa ? ` (${r.placa})` : ''}`,
   busca: (r) => [r.descricao, r.tipoVeiculo, r.marca, r.modelo, r.placa, r.renavam, r.situacao].join(' '),

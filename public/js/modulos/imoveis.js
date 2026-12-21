@@ -29,7 +29,7 @@ export default {
   subtitulo: 'Grupo 01 – Bens Imóveis (base: ficha "Bens e Direitos" do Imposto de Renda)',
   aceitaLeituraDocumento: true,
   seloLeituraDocumento: 'F3', // modelo de escritura ainda não chegou
-  selos: ['F1'], // falta o "dono do bem" (empresa do grupo)
+  selos: ['F1'], // F1: empresa só ou grupo? (se for grupo, falta a empresa dona do bem)
 
   rotulo: (r, ctx) => rotuloImovel(r, ctx.tabelas),
   busca: (r, ctx) => [rotuloImovel(r, ctx.tabelas), r.bairro, r.matricula, r.inscricaoMunicipal, r.cibNirf, r.incraCcir, r.situacao].join(' '),
