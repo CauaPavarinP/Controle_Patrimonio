@@ -4,7 +4,7 @@
       "id": 1,
       "codigo": "11",
       "localizacao": "Urbano",
-      "situacao": "Alugado para terceiros",
+      "situacao": "Locado a inquilino",
       "inscricaoMunicipal": "01.02.0345.0012.001",
       "cep": "87000-101",
       "logradouro": "Rua das Acácias",
@@ -28,7 +28,7 @@
       "id": 2,
       "codigo": "12",
       "localizacao": "Urbano",
-      "situacao": "Alugado para terceiros",
+      "situacao": "Locado a inquilino",
       "inscricaoMunicipal": "01.04.0712.0003.000",
       "cep": "87000-202",
       "logradouro": "Rua Ipê Amarelo",
@@ -119,7 +119,7 @@
       "id": 6,
       "codigo": "03",
       "localizacao": "Urbano",
-      "situacao": "Alugado para terceiros",
+      "situacao": "Locado a inquilino",
       "inscricaoMunicipal": "02.03.0450.0001.000",
       "cep": "87140-606",
       "logradouro": "Rua dos Industriários",
@@ -167,7 +167,7 @@
       "id": 8,
       "codigo": "02",
       "localizacao": "Urbano",
-      "situacao": "Alugado para terceiros",
+      "situacao": "Locado a inquilino",
       "inscricaoMunicipal": "01.05.0230.0001.000",
       "cep": "87000-808",
       "logradouro": "Avenida das Indústrias",
@@ -950,7 +950,8 @@
       "categoria": "Parcela de compra de imóvel",
       "imovelId": 3,
       "contrato": "compras:1",
-      "observacoes": ""
+      "observacoes": "",
+      "parcelaNumero": 18
     },
     {
       "id": 7,
@@ -961,7 +962,8 @@
       "categoria": "Parcela de compra de imóvel",
       "imovelId": 4,
       "contrato": "compras:2",
-      "observacoes": ""
+      "observacoes": "",
+      "parcelaNumero": 9
     },
     {
       "id": 8,
@@ -972,7 +974,8 @@
       "categoria": "Venda de imóvel",
       "imovelId": 7,
       "contrato": "compras:4",
-      "observacoes": ""
+      "observacoes": "",
+      "parcelaNumero": 3
     },
     {
       "id": 9,
@@ -1038,7 +1041,8 @@
       "categoria": "Parcela de compra de imóvel",
       "imovelId": 4,
       "contrato": "compras:2",
-      "observacoes": ""
+      "observacoes": "",
+      "parcelaNumero": 10
     },
     {
       "id": 15,

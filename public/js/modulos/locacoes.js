@@ -4,7 +4,7 @@
  *   Terceiros:    a empresa aluga um imóvel de outra pessoa       -> gera SAÍDA.
  * ⚠️ A interpretação de "Terceiros" ainda será confirmada com o Carlos (ponto 1).
  */
-import { fmtMoeda, fmtData, badge, esc, rotuloImovel, diasAte, locacaoVencendo, DIAS_ALERTA_LOCACAO } from '../util.js';
+import { fmtMoeda, fmtData, badge, esc, rotuloImovel, diasAte, locacaoVencendo, DIAS_ALERTA_LOCACAO, aluguelAtrasado, selo } from '../util.js';
 import { secaoRelacionada } from '../crud.js';
 
 const ehTerceiros = (r) => r.tipo === 'Terceiros';
@@ -14,6 +14,21 @@ const semCadastro = (r) => ehTerceiros(r) && r.imovelNaoCadastrado;
 export function imovelDaLocacao(r, ctx) {
   if (semCadastro(r)) return r.enderecoImovel || '(endereço não informado)';
   return rotuloImovel(ctx.porId('imoveis', r.imovelId), ctx.tabelas);
+}
+
+/** Link para registrar o aluguel do mês no Financeiro, já preenchido. */
+export function linkLancarAluguel(r, data = '') {
+  const terceiros = r.tipo === 'Terceiros';
+  return `#/lancamentos/novo?contrato=locacoes:${r.id}&tipo=${terceiros ? 'Sa%C3%ADda' : 'Entrada'}`
+    + `&categoria=${terceiros ? 'Aluguel%20pago' : 'Aluguel%20recebido'}${r.imovelId ? `&imovelId=${r.imovelId}` : ''}`
+    + `&valor=${r.valorAluguel}${data ? `&data=${data}` : ''}`;
+}
+
+/** Selo "Aluguel atrasado" (a receber ou a pagar). */
+function seloAtraso(r, ctx) {
+  const atraso = aluguelAtrasado(r, ctx.dados.lancamentos);
+  if (!atraso) return '';
+  return badge(atraso.aReceber ? 'Aluguel atrasado' : 'Aluguel a pagar atrasado', 'vermelho');
 }
 
 function etiquetaPrazo(r) {
@@ -35,7 +50,7 @@ export default {
   rotulo: (r, ctx) => `Locação ${r.tipo === 'Terceiros' ? '(terceiros)' : '(proprietário)'} – ${r.parteNome} – ${imovelDaLocacao(r, ctx).split(' – ')[0]}`,
   busca: (r, ctx) => [r.tipo, r.parteNome, r.parteDocumento, imovelDaLocacao(r, ctx), r.situacao].join(' '),
   ordenar: (a, b) => (a.situacao === b.situacao ? String(a.dataFim).localeCompare(String(b.dataFim)) : a.situacao.localeCompare(b.situacao)),
-  classeLinha: (r) => (locacaoVencendo(r) ? 'linha-alerta' : ''),
+  classeLinha: (r, ctx) => (locacaoVencendo(r) || aluguelAtrasado(r, ctx.dados.lancamentos) ? 'linha-alerta' : ''),
   novo: () => ({ tipo: 'Proprietário', situacao: 'Ativo' }),
 
   campos: () => [
@@ -67,12 +82,12 @@ export default {
     { secao: 'Valores e prazo', nome: 'dataInicio', rotulo: 'Data de início', tipo: 'data', obrigatorio: true },
     { secao: 'Valores e prazo', nome: 'dataFim', rotulo: 'Data de fim (prazo)', tipo: 'data', obrigatorio: true },
     { secao: 'Valores e prazo', nome: 'indiceReajuste', rotulo: 'Índice de reajuste (opcional)', tipo: 'texto',
-      sugestoes: ['IGP-M', 'IPCA', 'INPC'] },
+      sugestoes: ['IGP-M', 'IPCA', 'INPC'], selo: 'F9' },
 
     { secao: 'Observações', nome: 'observacoes', rotulo: 'Observações', tipo: 'textarea' }
   ],
 
-  validar: (r) => (r.dataInicio && r.dataFim && r.dataFim < r.dataInicio ? ['A data de fim não pode ser anterior à data de início.'] : []),
+  validar: (r) => (r.dataInicio && r.dataFim && r.dataFim <= r.dataInicio ? ['A data de fim precisa ser depois da data de início.'] : []),
 
   colunas: () => [
     { rotulo: 'Tipo', valor: (r) => (r.tipo === 'Terceiros'
@@ -82,22 +97,31 @@ export default {
     { rotulo: 'Outra parte', valor: (r) => esc(r.parteNome) },
     { rotulo: 'Aluguel', valor: (r) => `${fmtMoeda(r.valorAluguel)}<br><span class="texto-suave">dia ${esc(r.diaVencimento || '—')}</span>`, classe: 'num' },
     { rotulo: 'Vigência', valor: (r) => `${fmtData(r.dataInicio)} a ${fmtData(r.dataFim)} ${etiquetaPrazo(r)}` },
-    { rotulo: 'Situação', valor: (r) => badge(r.situacao, r.situacao === 'Ativo' ? 'verde' : 'cinza') }
+    { rotulo: 'Situação', valor: (r, ctx) => `${badge(r.situacao, r.situacao === 'Ativo' ? 'verde' : 'cinza')} ${seloAtraso(r, ctx)}` }
   ],
 
   filtros: () => [
     { nome: 'tipo', rotulo: 'Tipo', opcoes: ['Proprietário', 'Terceiros'], aplicar: (r, v) => r.tipo === v },
     { nome: 'situacao', rotulo: 'Situação', opcoes: ['Ativo', 'Encerrado'], aplicar: (r, v) => r.situacao === v },
     { nome: 'prazo', rotulo: 'Prazo', opcoes: [{ valor: 'vencendo', rotulo: `Vencendo em ${DIAS_ALERTA_LOCACAO} dias` }],
-      aplicar: (r) => locacaoVencendo(r) }
+      aplicar: (r) => locacaoVencendo(r) },
+    { nome: 'aluguel', rotulo: 'Aluguel do mês', opcoes: [{ valor: 'atrasado', rotulo: 'Atrasado (receber ou pagar)' }],
+      aplicar: (r, v, ctx) => Boolean(aluguelAtrasado(r, ctx.dados.lancamentos)) }
   ],
 
-  alertaDetalhe: (r) => {
-    if (r.situacao !== 'Ativo' || !r.dataFim) return '';
+  alertaDetalhe: (r, ctx) => {
+    let html = '';
+    const atraso = aluguelAtrasado(r, ctx.dados.lancamentos);
+    if (atraso) {
+      html += `<div class="erros">⚠ <strong>Aluguel ${atraso.aReceber ? 'a receber' : 'a pagar'} em atraso:</strong>
+        venceu em ${fmtData(atraso.vencimento)} e não há lançamento de "${atraso.aReceber ? 'Aluguel recebido' : 'Aluguel pago'}" deste contrato neste mês.
+        <a class="btn btn-pequeno" href="${linkLancarAluguel(r)}">Registrar ${atraso.aReceber ? 'recebimento' : 'pagamento'}</a></div>`;
+    }
+    if (r.situacao !== 'Ativo' || !r.dataFim) return html;
     const dias = diasAte(r.dataFim);
-    if (dias < 0) return `<div class="alerta">⚠ O prazo deste contrato terminou em ${fmtData(r.dataFim)} e ele ainda está como "Ativo".</div>`;
-    if (locacaoVencendo(r)) return `<div class="alerta">⏰ Este contrato termina em <strong>${dias} dia(s)</strong> (${fmtData(r.dataFim)}). Verifique renovação ou encerramento.</div>`;
-    return '';
+    if (dias < 0) html += `<div class="alerta">⚠ O prazo deste contrato terminou em ${fmtData(r.dataFim)} e ele ainda está como "Ativo".</div>`;
+    else if (locacaoVencendo(r)) html += `<div class="alerta">⏰ Este contrato termina em <strong>${dias} dia(s)</strong> (${fmtData(r.dataFim)}). Verifique renovação ou encerramento.</div>`;
+    return html;
   },
 
   vinculos: (r, ctx) => {
@@ -114,7 +138,7 @@ export default {
       ${secaoRelacionada({
         titulo: r.tipo === 'Terceiros' ? 'Aluguéis pagos (lançamentos)' : 'Aluguéis recebidos (lançamentos)',
         colecao: 'lancamentos', registros: lancamentos,
-        linkNovo: `#/lancamentos/novo?contrato=locacoes:${r.id}&tipo=${r.tipo === 'Terceiros' ? 'Sa%C3%ADda' : 'Entrada'}&categoria=${r.tipo === 'Terceiros' ? 'Aluguel%20pago' : 'Aluguel%20recebido'}${r.imovelId ? `&imovelId=${r.imovelId}` : ''}&valor=${r.valorAluguel}`,
+        linkNovo: linkLancarAluguel(r),
         colunas: [
           { rotulo: 'Data', valor: (l) => fmtData(l.data) },
           { rotulo: 'Descrição', valor: (l) => esc(l.descricao) },

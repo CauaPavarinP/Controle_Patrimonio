@@ -4,10 +4,64 @@
  * Mostra claramente quanto já foi pago e quanto falta.
  * ⚠️ O tipo "Venda" depende da confirmação de que a empresa também vende (ponto 2).
  */
-import { fmtMoeda, fmtData, badge, esc, rotuloImovel, totaisCompra, barraProgresso, hojeISO } from '../util.js';
+import { fmtMoeda, fmtData, fmtMes, badge, esc, rotuloImovel, totaisCompra, barraProgresso, hojeISO, confirmar, aviso } from '../util.js';
 import { secaoRelacionada } from '../crud.js';
+import { api } from '../api.js';
 
 const ehVenda = (r) => r.tipo === 'Venda';
+const CATEGORIAS_CONTRATO = ['Parcela de compra de imóvel', 'Venda de imóvel'];
+
+/** Lançamento do Financeiro ligado a uma parcela (pelo contrato + nº da parcela). */
+const lancamentoDaParcela = (ctx, compraId, numero) => ctx.dados.lancamentos.find(
+  (l) => l.contrato === `compras:${compraId}` && Number(l.parcelaNumero) === Number(numero));
+
+/** Endereço do formulário de lançamento já preenchido com os dados da parcela. */
+function linkLancamentoParcela(r, p) {
+  const venda = ehVenda(r);
+  const dados = new URLSearchParams({
+    contrato: `compras:${r.id}`, imovelId: r.imovelId, parcelaNumero: p.numero,
+    tipo: venda ? 'Entrada' : 'Saída',
+    categoria: venda ? 'Venda de imóvel' : 'Parcela de compra de imóvel',
+    valor: p.valor, data: p.dataPagamento || hojeISO(),
+    descricao: `Parcela ${p.numero}/${r.parcelas.length} – ${venda ? 'venda' : 'compra'} (contrato nº ${r.id})`
+  });
+  return `#/lancamentos/novo?${dados.toString()}`;
+}
+
+/**
+ * Conferência parcelas pagas x lançamentos do Financeiro.
+ * Só considera o período que tem lançamentos (o financeiro do protótipo começa no mês do
+ * primeiro lançamento); parcelas pagas antes disso não são conferidas.
+ */
+function conferenciaFinanceiro(r, ctx) {
+  const todos = ctx.dados.lancamentos;
+  if (!todos.length) return null;
+  const inicio = todos.map((l) => l.data).sort()[0].slice(0, 7);
+  const dataRef = (p) => p.dataPagamento || p.vencimento || '';
+  const pagas = (r.parcelas || []).filter((p) => p.pago && dataRef(p).slice(0, 7) >= inicio);
+  const entradaNoPeriodo = r.entradaValor && r.entradaData && r.entradaData.slice(0, 7) >= inicio && r.entradaData <= hojeISO();
+  const lancamentos = todos.filter((l) => l.contrato === `compras:${r.id}` && CATEGORIAS_CONTRATO.includes(l.categoria));
+  const semLancamento = pagas.filter((p) => !lancamentoDaParcela(ctx, r.id, p.numero));
+  const lancSemParcelaPaga = lancamentos.filter((l) => l.parcelaNumero
+    && !(r.parcelas || []).some((p) => p.numero === Number(l.parcelaNumero) && p.pago));
+  const qtdPagos = pagas.length + (entradaNoPeriodo ? 1 : 0);
+  return { inicio, qtdPagos, qtdLancamentos: lancamentos.length, semLancamento, lancSemParcelaPaga,
+    confere: qtdPagos === lancamentos.length && !semLancamento.length && !lancSemParcelaPaga.length };
+}
+
+/** Pergunta se quer criar o lançamento da parcela. Retorna o endereço do formulário ou null. */
+async function oferecerLancamento(r, parcelas) {
+  if (!parcelas.length) return null;
+  const p = parcelas[0];
+  const ok = await confirmar({
+    titulo: 'Criar o lançamento no Financeiro também?',
+    mensagem: parcelas.length === 1
+      ? `A parcela ${p.numero} (${fmtMoeda(p.valor)}) foi marcada como ${ehVenda(r) ? 'recebida' : 'paga'}. O lançamento abre já preenchido (data, valor, imóvel, contrato e categoria) para você conferir e salvar.`
+      : `${parcelas.length} parcelas foram marcadas como pagas. Criar agora o lançamento da parcela ${p.numero}? As outras aparecem no aviso de conferência do contrato.`,
+    textoBotao: 'Criar lançamento'
+  });
+  return ok ? linkLancamentoParcela(r, p) : null;
+}
 
 export default {
   colecao: 'compras',
@@ -24,7 +78,7 @@ export default {
 
   campos: (ctx) => [
     { secao: 'Contrato', nome: 'tipo', rotulo: 'Tipo', tipo: 'select', obrigatorio: true, opcoes: ['Compra', 'Venda'], selo: 2 },
-    { secao: 'Contrato', nome: 'dataContrato', rotulo: 'Data do contrato', tipo: 'data' },
+    { secao: 'Contrato', nome: 'dataContrato', rotulo: 'Data do contrato', tipo: 'data', naoFuturo: true },
     { secao: 'Contrato', nome: 'situacaoEscritura', rotulo: 'Situação da escritura', tipo: 'select', obrigatorio: true,
       opcoes: ctx.tabelas.situacoesEscritura },
     { secao: 'Contrato', nome: 'imovelId', rotulo: 'Imóvel', tipo: 'ref', ref: 'imoveis', obrigatorio: true, largo: true,
@@ -35,7 +89,7 @@ export default {
     { secao: 'Outra parte', nome: 'parteDocumento', rotulo: 'CPF/CNPJ', tipo: 'texto' },
 
     { secao: 'Valores', nome: 'valorTotal', rotulo: 'Valor total', tipo: 'moeda', obrigatorio: true, atualizaConferencia: true },
-    { secao: 'Valores', nome: 'entradaValor', rotulo: 'Entrada – valor', tipo: 'moeda', atualizaConferencia: true },
+    { secao: 'Valores', nome: 'entradaValor', rotulo: 'Entrada – valor', tipo: 'moeda', positivo: true, atualizaConferencia: true },
     { secao: 'Valores', nome: 'entradaData', rotulo: 'Entrada – data', tipo: 'data' },
 
     { secao: 'Saldo a quitar (parcelas)', nome: 'parcelas', rotulo: 'Parcelas', tipo: 'parcelas',
@@ -43,6 +97,36 @@ export default {
 
     { secao: 'Observações', nome: 'observacoes', rotulo: 'Observações', tipo: 'textarea' }
   ],
+
+  validar: (r) => {
+    const erros = [];
+    if (r.entradaValor && r.valorTotal && Number(r.entradaValor) > Number(r.valorTotal)) erros.push('A entrada não pode ser maior que o valor total.');
+    if (r.entradaValor && !r.entradaData) erros.push('Informe a data da entrada.');
+    if (r.entradaData && r.dataContrato && r.entradaData < r.dataContrato) erros.push('A data da entrada não pode ser anterior à data do contrato.');
+    return erros;
+  },
+
+  // Depois de salvar: se alguma parcela passou a "paga", oferece criar o lançamento.
+  aposSalvar: async (salvo, original, ctx) => {
+    const antes = new Set((original?.parcelas || []).filter((p) => p.pago).map((p) => p.vencimento));
+    const novas = (salvo.parcelas || []).filter((p) => p.pago && !antes.has(p.vencimento) && !lancamentoDaParcela(ctx, salvo.id, p.numero));
+    return oferecerLancamento(salvo, novas);
+  },
+
+  // Botão "Marcar como paga" de cada parcela no detalhe.
+  aoMontarDetalhe: (el, r) => {
+    el.querySelectorAll('[data-pagar-parcela]').forEach((botao) => botao.addEventListener('click', async () => {
+      const numero = Number(botao.dataset.pagarParcela);
+      const parcelas = r.parcelas.map((p) => (p.numero === numero ? { ...p, pago: true, dataPagamento: hojeISO() } : p));
+      try {
+        await api.atualizar('compras', r.id, { ...r, parcelas });
+      } catch (erro) { aviso(`Não foi possível salvar: ${erro.message}`, 'erro'); return; }
+      aviso(`Parcela ${numero} marcada como ${ehVenda(r) ? 'recebida' : 'paga'}.`);
+      const destino = await oferecerLancamento({ ...r, parcelas }, parcelas.filter((p) => p.numero === numero));
+      if (destino) location.hash = destino;
+      else window.dispatchEvent(new HashChangeEvent('hashchange')); // redesenha o detalhe
+    }));
+  },
 
   colunas: () => [
     { rotulo: 'Tipo', valor: (r) => badge(r.tipo, r.tipo === 'Compra' ? 'azul' : 'roxo') },
@@ -87,7 +171,7 @@ export default {
     const hoje = hojeISO();
     const linhasParcelas = [
       // A entrada aparece como primeira linha, para a visão ficar completa.
-      ...(r.entradaValor ? [{ id: 'entrada', rotulo: 'Entrada', vencimento: r.entradaData, valor: r.entradaValor, pago: !r.entradaData || r.entradaData <= hoje }] : []),
+      ...(r.entradaValor ? [{ id: 'entrada', numero: null, rotulo: 'Entrada', vencimento: r.entradaData, valor: r.entradaValor, pago: !r.entradaData || r.entradaData <= hoje }] : []),
       ...(r.parcelas || []).map((p) => ({ ...p, rotulo: `Parcela ${p.numero}/${r.parcelas.length}` }))
     ];
     const situacaoParcela = (p) => {
@@ -96,16 +180,36 @@ export default {
       return badge('A vencer', 'cinza');
     };
     const lancamentos = ctx.dados.lancamentos.filter((l) => l.contrato === `compras:${r.id}`).sort((a, b) => b.data.localeCompare(a.data));
+    const conf = conferenciaFinanceiro(r, ctx);
+    const colunaLancamento = (p) => {
+      if (!p.numero) return '<span class="texto-suave">—</span>';
+      const l = lancamentoDaParcela(ctx, r.id, p.numero);
+      if (l) return `<a href="#/lancamentos/${l.id}">${fmtData(l.data)} · ${fmtMoeda(l.valor)}</a>`;
+      // Pagamento anterior ao início do Financeiro: não é conferido (não pede lançamento).
+      if (p.pago && conf && (p.dataPagamento || p.vencimento || '').slice(0, 7) < conf.inicio) return '<span class="texto-suave">antes do Financeiro</span>';
+      if (p.pago) return `<a class="btn btn-pequeno" href="${linkLancamentoParcela(r, p)}">+ Criar lançamento</a>`;
+      return `<button type="button" class="btn btn-pequeno" data-pagar-parcela="${p.numero}">✓ Marcar como ${ehVenda(r) ? 'recebida' : 'paga'}</button>`;
+    };
+    const quadroConferencia = !conf ? '' : conf.confere
+      ? `<p class="texto-suave" style="margin:10px 0 0">✓ Conferência com o Financeiro (desde ${fmtMes(conf.inicio)}): ${conf.qtdPagos} pagamento(s) e ${conf.qtdLancamentos} lançamento(s). Confere.
+          Pagamentos anteriores a ${fmtMes(conf.inicio)} não são conferidos, porque o Financeiro começa nesse mês.</p>`
+      : `<div class="alerta" style="margin:10px 0 0"><strong>⚠ Divergência com o Financeiro</strong> (desde ${fmtMes(conf.inicio)}, início dos lançamentos):
+          ${conf.qtdPagos} pagamento(s) marcado(s) no contrato e ${conf.qtdLancamentos} lançamento(s) ligado(s).
+          ${conf.semLancamento.length ? `<br>Parcela(s) paga(s) sem lançamento: ${conf.semLancamento.map((p) => `nº ${p.numero}`).join(', ')} (use "+ Criar lançamento" na tabela).` : ''}
+          ${conf.lancSemParcelaPaga.length ? `<br>Lançamento(s) de parcela que não está marcada como paga: ${conf.lancSemParcelaPaga.map((l) => `<a href="#/lancamentos/${l.id}">parcela ${l.parcelaNumero}</a>`).join(', ')}.` : ''}
+          <br><span class="texto-suave">Pagamentos anteriores a ${fmtMes(conf.inicio)} não são conferidos.</span></div>`;
     const documentos = ctx.dados.documentos.filter((d) => d.vinculoTipo === 'compras' && d.vinculoId === r.id);
 
     return `
       <div class="cartao">
-        <h2>Entrada e parcelas <a class="btn btn-pequeno" href="#/compras/${r.id}/editar">✎ Marcar parcelas pagas</a></h2>
+        <h2>Entrada e parcelas <a class="btn btn-pequeno" href="#/compras/${r.id}/editar">✎ Editar parcelas</a></h2>
         <div class="tabela-container"><table>
-          <thead><tr><th></th><th>Vencimento</th><th class="num">Valor</th><th>Situação</th></tr></thead>
-          <tbody>${linhasParcelas.map((p) => `<tr><td>${esc(p.rotulo)}</td><td>${fmtData(p.vencimento)}</td><td class="num">${fmtMoeda(p.valor)}</td><td>${situacaoParcela(p)}</td></tr>`).join('')
-            || '<tr><td colspan="4" class="vazio">Sem entrada nem parcelas cadastradas.</td></tr>'}</tbody>
+          <thead><tr><th></th><th>Vencimento</th><th class="num">Valor</th><th>Situação</th><th>Lançamento no Financeiro</th></tr></thead>
+          <tbody>${linhasParcelas.map((p) => `<tr><td>${esc(p.rotulo)}</td><td>${fmtData(p.vencimento)}</td><td class="num">${fmtMoeda(p.valor)}</td>
+            <td>${situacaoParcela(p)}${p.dataPagamento ? ` <span class="texto-suave">em ${fmtData(p.dataPagamento)}</span>` : ''}</td><td>${colunaLancamento(p)}</td></tr>`).join('')
+            || '<tr><td colspan="5" class="vazio">Sem entrada nem parcelas cadastradas.</td></tr>'}</tbody>
         </table></div>
+        ${quadroConferencia}
       </div>
       ${secaoRelacionada({
         titulo: 'Lançamentos financeiros ligados a este contrato', colecao: 'lancamentos', registros: lancamentos,

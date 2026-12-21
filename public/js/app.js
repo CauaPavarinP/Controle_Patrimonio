@@ -12,7 +12,7 @@
  *
  * Esse modelo (SPA com rotas no #) evita recarregar a página e não precisa de configuração no servidor.
  */
-import { api } from './api.js';
+import { api, aoMudarDados } from './api.js';
 import { renderLista, renderFormulario, renderDetalhe } from './crud.js';
 import { confirmar, aviso, selo } from './util.js';
 
@@ -40,11 +40,25 @@ const conteudo = document.getElementById('conteudo');
 let tabelas = null;
 
 /**
- * Carrega todos os dados e monta o "contexto" (ctx) que as telas recebem.
- * No protótipo carregamos tudo a cada navegação (são poucos registros).
+ * CACHE: o contexto (todos os dados) fica guardado na memória do navegador.
+ * Trocar de tela usa o cache (rápido). Ele só é descartado quando algo é
+ * salvo, excluído ou restaurado (ver aoMudarDados em api.js), e aí a próxima
+ * tela busca tudo de novo no servidor.
  * Com banco de dados real, cada tela buscaria só o que precisa.
  */
+let contextoEmCache = null;
+aoMudarDados(() => { contextoEmCache = null; });
+
 async function carregarContexto() {
+  if (contextoEmCache) return contextoEmCache;
+  // Só mostra "Carregando…" quando realmente vai buscar no servidor.
+  conteudo.innerHTML = '<p class="carregando">⏳ Carregando…</p>';
+  contextoEmCache = await montarContexto();
+  return contextoEmCache;
+}
+
+/** Busca todos os dados no servidor e monta o "contexto" (ctx) que as telas recebem. */
+async function montarContexto() {
   if (!tabelas) tabelas = await api.tabelas();
   const dados = {};
   await Promise.all(Object.keys(MODULOS).map(async (colecao) => { dados[colecao] = await api.listar(colecao); }));
@@ -84,7 +98,7 @@ async function rotear() {
       PAGINAS[rota](ctx, conteudo);
     } else if (MODULOS[rota]) {
       const def = MODULOS[rota];
-      if (!id) renderLista(def, ctx, conteudo);
+      if (!id) renderLista(def, ctx, conteudo, parametros);
       else if (id === 'novo') renderFormulario(def, ctx, conteudo, null, parametros);
       else if (acao === 'editar') renderFormulario(def, ctx, conteudo, id, parametros);
       else renderDetalhe(def, ctx, conteudo, id);
@@ -93,6 +107,7 @@ async function rotear() {
     }
   } catch (erro) {
     console.error(erro);
+    contextoEmCache = null; // tenta buscar de novo na próxima navegação
     conteudo.innerHTML = `<div class="erros">Não foi possível carregar os dados: ${erro.message}.<br>
       O servidor está rodando? (comando <code>npm start</code>)</div>`;
   }

@@ -137,6 +137,31 @@ Escolhas feitas pela opção mais simples, onde o documento não definia:
 
 Mais as decisões da seção anterior, que também precisam do "de acordo" dele.
 
+### O que pode estar faltando (itens F, para decidir com o Carlos)
+
+Itens que **ainda não estão no protótipo** (não implementados). Ficam na tela "Pontos a confirmar", com numeração própria, e com o selo "⚠ A confirmar" no lugar onde entrariam.
+
+| Item | O que é | Onde entraria |
+|---|---|---|
+| F1 | Dono do bem (empresa/CNPJ do grupo) e percentual de participação | Fichas de imóveis e de bens móveis |
+| F2 | Valores por ano no padrão do IR (31/12 do ano anterior e atual, benfeitorias) | Ficha de imóveis (e móveis) |
+| F3 | Modelo de escritura (aguardando Carlos/Jessica) | Ficha de imóveis e "Preencher a partir de um documento" |
+| F4 | Bens móveis ligados ao Financeiro, Manutenção e Documentos (IPVA, seguro, revisão) | Detalhe do bem móvel e demais módulos |
+| F5 | Dados da venda de bem móvel (data, valor, comprador) | Ficha de bens móveis |
+| F6 | Campos de aeronave e embarcação (códigos 02 e 03) | Ficha de bens móveis |
+| F7 | Documentos de bens móveis ("Bem móvel" em "Ligado a" e tipo CRLV) | Documentos |
+| F8 | Categorias ITR, IPVA, seguro, licenciamento, ITBI, escritura/cartório | Categorias de lançamento |
+| F9 | Garantia da locação e aviso de reajuste | Contratos de locação e Painel |
+| F10 | Situação "Vendido – a receber" | Situação do imóvel |
+
+### Regras do protótipo (para conferir com o Carlos)
+
+- **Aluguel atrasado:** contrato de locação ativo, o dia de vencimento deste mês já passou e não há lançamento de aluguel (recebido ou pago) ligado ao contrato neste mês. Aparece no Painel, na lista de locações e no detalhe do contrato. Só confere o mês atual.
+- **Resumos do Financeiro:** *Receitas operacionais* (aluguel recebido, outras entradas) − *Despesas* = *Resultado operacional*. *Aporte do sócio* e *Venda de imóvel* entram no caixa, mas ficam fora do resultado. *Parcela de compra de imóvel* é **investimento**, não despesa. *Saldo de caixa* = todas as entradas − todas as saídas.
+- **Parcela paga × lançamento:** ao marcar uma parcela como paga (no detalhe ou na edição do contrato), o sistema oferece criar o lançamento já preenchido. O detalhe do contrato confere parcelas pagas × lançamentos ligados, só a partir do mês do primeiro lançamento do Financeiro (pagamentos anteriores não são conferidos).
+- **Situação do imóvel:** "Locado a inquilino" = a empresa é a locadora (antes se chamava "Alugado para terceiros"). O tipo de locação "Terceiros" continua significando que a empresa aluga **de** alguém.
+- **Validações ao salvar:** valores e áreas maiores que zero, datas que existem (e, onde faz sentido, não depois de hoje), CEP 00000-000, matrícula obrigatória quando o imóvel é registrado, tipo do imóvel compatível com urbano/rural, fim da locação depois do início.
+
 ### O que é só protótipo (não existe ainda)
 
 - Banco de dados real (hoje é um arquivo JSON).

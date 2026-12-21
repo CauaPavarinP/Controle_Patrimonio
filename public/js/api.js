@@ -5,6 +5,11 @@
  * As telas usam SÓ estas funções; nenhuma tela chama fetch direto.
  */
 
+// Avisos de "os dados mudaram" (usado pelo cache do app.js).
+const ouvintes = [];
+/** Registra uma função chamada sempre que algo é salvo, excluído ou restaurado. */
+export function aoMudarDados(funcao) { ouvintes.push(funcao); }
+
 async function requisicao(metodo, url, corpo) {
   const opcoes = { method: metodo, headers: {} };
   if (corpo !== undefined) {
@@ -13,6 +18,8 @@ async function requisicao(metodo, url, corpo) {
   }
   const resposta = await fetch(url, opcoes);
   const dados = await resposta.json().catch(() => ({}));
+  // Mesmo com erro, uma gravação pode ter mudado algo: avisa para o cache recarregar.
+  if (metodo !== 'GET') ouvintes.forEach((f) => f());
   if (!resposta.ok) throw new Error(dados.erro || `Erro ${resposta.status}`);
   return dados;
 }

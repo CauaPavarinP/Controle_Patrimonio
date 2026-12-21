@@ -20,13 +20,24 @@
  * Opções úteis de um campo: obrigatorio, mostrarSe(r) (mostra só se a condição for verdadeira),
  *   ajuda, selo (nº do ponto "A confirmar"), largo, secao, formatar(valor, r, ctx),
  *   limpar (campos zerados quando este muda), atualizaConferencia (recalcula a soma das parcelas).
+ * Validações (conferidas ao salvar): obrigatorio, min/max (número), positivo (número ou valor > 0),
+ *   naoFuturo (data não pode passar de hoje), formato: { regex, mensagem } (texto), mascara: 'cep'.
+ *   Campos de valor (R$) obrigatórios também precisam ser maiores que zero.
+ * Outras opções do módulo: feminino (textos "Nova", "salva", "excluída"), validar(r, ctx) -> [erros],
+ *   aposSalvar(salvo, original, ctx) -> endereço para onde ir depois de salvar (ou nada),
+ *   aoMontarDetalhe(el, r, ctx) -> liga os botões próprios do módulo na tela de detalhe.
  */
 import { api } from './api.js';
 import {
   esc, fmtMoeda, fmtData, selo, confirmar, aviso, tabelaHtml, normalizar, somarMeses, hojeISO, linkVoltar,
-  fmtValorMascara, lerValorMascara, aplicarMascaraMoeda,
+  fmtValorMascara, lerValorMascara, aplicarMascaraMoeda, aplicarMascaraCep,
   isoParaCampo, campoParaIso, aplicarMascaraData, lerCampoData, ehDataIso, ANO_MINIMO, ANO_MAXIMO
 } from './util.js';
+
+// Concordância dos textos: "Novo imóvel" x "Nova manutenção", "salvo" x "salva".
+const novoOuNova = (def) => (def.feminino ? 'Nova' : 'Novo');
+const fimOA = (def) => (def.feminino ? 'a' : 'o');
+const comMaiuscula = (texto) => texto[0].toUpperCase() + texto.slice(1);
 
 // Guarda os filtros de cada listagem enquanto o usuário navega (ex.: volta do detalhe e o filtro continua).
 const estadoFiltros = {};
@@ -98,7 +109,7 @@ export function cabecalho({ titulo, subtitulo, selos = [], acoes = '', ctx }) {
 // LISTAGEM (com busca e filtros)
 // ============================================================
 
-export function renderLista(def, ctx, el) {
+export function renderLista(def, ctx, el, parametros = new URLSearchParams()) {
   const filtros = typeof def.filtros === 'function' ? def.filtros(ctx) : (def.filtros || []);
 
   // Valores iniciais dos filtros (só na primeira vez que a tela é aberta).
@@ -107,6 +118,8 @@ export function renderLista(def, ctx, el) {
     for (const f of filtros) estadoFiltros[def.colecao][f.nome] = f.padrao ? f.padrao() : '';
   }
   const estado = estadoFiltros[def.colecao];
+  // Filtro vindo no endereço (ex.: link do Painel #/locacoes?aluguel=atrasado).
+  for (const f of filtros) if (parametros.has(f.nome)) estado[f.nome] = parametros.get(f.nome);
 
   const htmlFiltros = filtros.map((f) => {
     const opcoes = typeof f.opcoes === 'function' ? f.opcoes(ctx) : f.opcoes;
@@ -126,7 +139,7 @@ export function renderLista(def, ctx, el) {
       subtitulo: def.subtitulo,
       selos: def.selos,
       ctx,
-      acoes: `<a class="btn btn-primario" href="#/${def.colecao}/novo">+ Novo ${esc(def.singular)}</a>`
+      acoes: `<a class="btn btn-primario" href="#/${def.colecao}/novo">+ ${novoOuNova(def)} ${esc(def.singular)}</a>`
     })}
     ${def.abas ? def.abas('lista') : ''}
     <div class="filtros">
@@ -224,7 +237,8 @@ function htmlCampo(campo, r, ctx) {
       const lista = campo.sugestoes ? `list="lista_${campo.nome}"` : '';
       const datalist = campo.sugestoes
         ? `<datalist id="lista_${campo.nome}">${campo.sugestoes.map((s) => `<option value="${esc(s)}">`).join('')}</datalist>` : '';
-      return `<div class="campo ${classeLargura}">${label}<input type="${campo.tipo === 'email' ? 'email' : 'text'}" ${atributos} ${lista} value="${esc(valor)}" ${campo.placeholder ? `placeholder="${esc(campo.placeholder)}"` : ''}>${datalist}${htmlAjuda}</div>`;
+      const mascara = campo.mascara ? `data-mascara="${campo.mascara}" inputmode="numeric"` : '';
+      return `<div class="campo ${classeLargura}">${label}<input type="${campo.tipo === 'email' ? 'email' : 'text'}" ${atributos} ${lista} ${mascara} value="${esc(valor)}" ${campo.placeholder ? `placeholder="${esc(campo.placeholder)}"` : ''}>${datalist}${htmlAjuda}</div>`;
     }
   }
 }
@@ -284,7 +298,7 @@ export function renderFormulario(def, ctx, el, id, parametros) {
   // "rascunho" guarda o que está sendo digitado. Só vai para o servidor ao clicar em Salvar.
   const rascunho = original ? structuredClone(original) : (def.novo ? def.novo(ctx) : {});
   // Permite abrir o formulário já preenchido, ex.: #/manutencoes/novo?imovelId=3 (botão no detalhe do imóvel).
-  for (const [chave, valor] of parametros) rascunho[chave] = /^\d+$/.test(valor) ? Number(valor) : valor;
+  for (const [chave, valor] of parametros) rascunho[chave] = /^\d+(\.\d+)?$/.test(valor) ? Number(valor) : valor;
 
   const voltar = original ? `#/${def.colecao}/${original.id}` : `#/${def.colecao}`;
   let erros = [];
@@ -303,7 +317,7 @@ export function renderFormulario(def, ctx, el, id, parametros) {
     const idEmFoco = el.contains(document.activeElement) ? document.activeElement.id : null;
     el.innerHTML = `
       ${cabecalho({
-        titulo: `${original ? 'Editar' : 'Novo'} ${def.singular}`,
+        titulo: `${original ? 'Editar' : novoOuNova(def)} ${def.singular}`,
         subtitulo: original ? esc(def.rotulo(original, ctx)) : def.subtitulo,
         selos: def.selos,
         ctx,
@@ -312,6 +326,7 @@ export function renderFormulario(def, ctx, el, id, parametros) {
       ${def.aceitaLeituraDocumento ? `<div class="cartao ia-futuro">
           <button type="button" class="btn" disabled>📄 Preencher a partir de um documento</button>
           <span>Em breve: enviar o documento e a IA preenche os campos encontrados. (Fora do escopo do protótipo.)</span>
+          ${def.seloLeituraDocumento ? selo(def.seloLeituraDocumento, ctx.tabelas) : ''}
         </div>` : ''}
       ${erros.length ? `<div class="erros"><strong>Corrija antes de salvar:</strong><ul>${erros.map((e) => `<li>${esc(e)}</li>`).join('')}</ul></div>` : ''}
       <form id="formulario" novalidate>
@@ -346,7 +361,10 @@ export function renderFormulario(def, ctx, el, id, parametros) {
   const lerParcela = (alvo) => {
     const parcela = rascunho.parcelas[Number(alvo.dataset.parcela)];
     const nome = alvo.dataset.parcelaCampo;
-    if (nome === 'pago') parcela.pago = alvo.checked;
+    if (nome === 'pago') {
+      parcela.pago = alvo.checked;
+      parcela.dataPagamento = alvo.checked ? (parcela.dataPagamento || hojeISO()) : null;
+    }
     else if (nome === 'valor') parcela.valor = lerValorMascara(alvo.value);
     else if (nome === 'vencimento') parcela.vencimento = lerCampoData(alvo.value);
     else parcela[nome] = alvo.value;
@@ -364,6 +382,8 @@ export function renderFormulario(def, ctx, el, id, parametros) {
     if (e.target.hasAttribute('data-moeda')) aplicarMascaraMoeda(e.target);
     // Campos de data: coloca as barras (dd/mm/aaaa) enquanto digita.
     if (e.target.hasAttribute('data-data')) aplicarMascaraData(e.target);
+    // CEP: deixa só números e coloca o hífen.
+    if (e.target.dataset.mascara === 'cep') aplicarMascaraCep(e.target);
     if (e.target.dataset.campo) {
       const campo = lerCampo(e.target);
       if (campo?.atualizaConferencia) atualizarConferencia();
@@ -415,13 +435,34 @@ export function renderFormulario(def, ctx, el, id, parametros) {
       .map((c) => `"${textoDe(c.rotulo, rascunho)}" é obrigatório.`);
     // 2) Datas: precisam existir no calendário e ter ano entre 1900 e 2100.
     const msgData = `use dd/mm/aaaa, com ano entre ${ANO_MINIMO} e ${ANO_MAXIMO}`;
+    const hoje = hojeISO();
     for (const c of campos) {
-      if (c.tipo === 'data' && !vazio(rascunho[c.nome]) && !ehDataValida(rascunho[c.nome])) {
-        erros.push(`"${textoDe(c.rotulo, rascunho)}": data inválida (${msgData}).`);
+      const v = rascunho[c.nome];
+      const nome = `"${textoDe(c.rotulo, rascunho)}"`;
+      if (c.tipo === 'data' && !vazio(v) && !ehDataValida(v)) {
+        erros.push(`${nome}: data inválida (${msgData}).`);
+      } else if (c.tipo === 'data' && c.naoFuturo && !vazio(v) && v > hoje) {
+        erros.push(`${nome} não pode ser depois de hoje (${fmtData(hoje)}).`);
       }
+      // Números (áreas, ano, dia de vencimento): limites e "maior que zero".
+      if (c.tipo === 'numero' && !vazio(v)) {
+        if (Number.isNaN(Number(v))) erros.push(`${nome}: número inválido.`);
+        else if (c.positivo && Number(v) <= 0) erros.push(`${nome} deve ser maior que zero.`);
+        else if (c.min !== undefined && Number(v) < c.min) erros.push(`${nome} não pode ser menor que ${c.min}.`);
+        else if (c.max !== undefined && Number(v) > c.max) erros.push(`${nome} não pode ser maior que ${c.max}.`);
+      }
+      // Valores em R$: obrigatórios (ou marcados como "positivo") precisam ser maiores que zero.
+      if (c.tipo === 'moeda' && !vazio(v) && Number(v) <= 0 && (c.obrigatorio || c.positivo)) {
+        erros.push(`${nome} deve ser maior que zero.`);
+      }
+      // Textos com formato fixo (ex.: CEP 00000-000).
+      if (c.formato && !vazio(v) && !c.formato.regex.test(String(v))) erros.push(`${nome}: ${c.formato.mensagem}`);
       if (c.tipo === 'parcelas') {
         (rascunho.parcelas || []).forEach((p, i) => {
-          if (!vazio(p.vencimento) && !ehDataValida(p.vencimento)) erros.push(`Parcela ${i + 1}: vencimento inválido (${msgData}).`);
+          if (vazio(p.vencimento) && vazio(p.valor)) return; // linha em branco: é descartada
+          if (vazio(p.vencimento)) erros.push(`Parcela ${i + 1}: informe o vencimento.`);
+          else if (!ehDataValida(p.vencimento)) erros.push(`Parcela ${i + 1}: vencimento inválido (${msgData}).`);
+          if (vazio(p.valor) || Number(p.valor) <= 0) erros.push(`Parcela ${i + 1}: o valor deve ser maior que zero.`);
         });
       }
     }
@@ -440,7 +481,8 @@ export function renderFormulario(def, ctx, el, id, parametros) {
         valor = (valor || [])
           .filter((p) => p.vencimento || p.valor)
           .sort((a, b) => String(a.vencimento).localeCompare(String(b.vencimento)))
-          .map((p, i) => ({ numero: i + 1, vencimento: p.vencimento, valor: Number(p.valor || 0), pago: Boolean(p.pago) }));
+          .map((p, i) => ({ numero: i + 1, vencimento: p.vencimento, valor: Number(p.valor || 0), pago: Boolean(p.pago),
+            dataPagamento: p.pago ? (p.dataPagamento || null) : null }));
       } else if (vazio(valor)) valor = null;
       registro[c.nome] = valor;
     }
@@ -450,8 +492,10 @@ export function renderFormulario(def, ctx, el, id, parametros) {
       const salvo = original
         ? await api.atualizar(def.colecao, original.id, registro)
         : await api.criar(def.colecao, registro);
-      aviso(`${def.singular[0].toUpperCase()}${def.singular.slice(1)} salvo com sucesso.`);
-      location.hash = `#/${def.colecao}/${salvo.id}`;
+      aviso(`${comMaiuscula(def.singular)} salv${fimOA(def)} com sucesso.`);
+      // Alguns módulos oferecem um próximo passo (ex.: criar o lançamento da parcela paga).
+      const destino = def.aposSalvar ? await def.aposSalvar(salvo, original, ctx) : null;
+      location.hash = destino || `#/${def.colecao}/${salvo.id}`;
     } catch (erro) {
       aviso(`Não foi possível salvar: ${erro.message}`, 'erro');
     }
@@ -500,7 +544,7 @@ export function renderDetalhe(def, ctx, el, id) {
     const vinculos = def.vinculos ? def.vinculos(r, ctx) : [];
     const ok = await confirmar({
       titulo: `Excluir ${def.singular}?`,
-      mensagem: `"${def.rotulo(r, ctx)}" será excluído. Esta ação não pode ser desfeita.`,
+      mensagem: `"${def.rotulo(r, ctx)}" será excluíd${fimOA(def)}. Esta ação não pode ser desfeita.`,
       detalhes: vinculos.length ? ['Atenção, existem registros ligados a ele:', ...vinculos, 'Eles continuarão existindo, mas ficarão sem este vínculo.'] : []
     });
     if (!ok) return;
@@ -512,6 +556,8 @@ export function renderDetalhe(def, ctx, el, id) {
       aviso(`Não foi possível excluir: ${erro.message}`, 'erro');
     }
   });
+  // Botões próprios do módulo no detalhe (ex.: "Marcar como paga" nas parcelas).
+  if (def.aoMontarDetalhe) def.aoMontarDetalhe(el, r, ctx);
 }
 
 // ============================================================
@@ -521,7 +567,7 @@ export function renderDetalhe(def, ctx, el, id) {
 export function secaoRelacionada({ titulo, registros, colunas, colecao, linkNovo, vazio: textoVazio, rodape, seloHtml = '' }) {
   return `<div class="cartao">
     <h2><span class="titulo-secao">${esc(titulo)} <span class="badge">${registros.length}</span> ${seloHtml}</span>
-      ${linkNovo ? `<a class="btn btn-pequeno" href="${linkNovo}">+ Novo</a>` : ''}</h2>
+      ${linkNovo ? `<a class="btn btn-pequeno" href="${linkNovo}">+ Adicionar</a>` : ''}</h2>
     ${tabelaHtml(colunas, registros, { href: (r) => `#/${colecao}/${r.id}`, vazio: textoVazio || 'Nada vinculado.', rodape })}
   </div>`;
 }
