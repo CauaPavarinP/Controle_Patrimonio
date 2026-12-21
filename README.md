@@ -148,7 +148,7 @@ Itens que **ainda não estão no protótipo** (não implementados). Ficam na tel
 
 | Item | O que é | Onde entraria |
 |---|---|---|
-| F1 | Dono do bem (empresa/CNPJ do grupo) e percentual de participação | Fichas de imóveis e de bens móveis |
+| F1 | É uma empresa só ou um grupo de empresas? Se for grupo, cada bem indicaria a empresa dona (e talvez o percentual de participação) | Fichas de imóveis e de bens móveis, só se for grupo |
 | F2 | Valores por ano no padrão do IR (31/12 do ano anterior e atual, benfeitorias) | Ficha de imóveis (e móveis) |
 | F3 | Modelo de escritura (aguardando Carlos/Jessica) | Ficha de imóveis e "Preencher a partir de um documento" |
 | F4 | Bens móveis ligados ao Financeiro, Manutenção e Documentos (IPVA, seguro, revisão) | Detalhe do bem móvel e demais módulos |

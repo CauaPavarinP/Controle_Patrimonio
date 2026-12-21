@@ -96,11 +96,11 @@ const grupoCategoria = {
 };
 
 // Itens que AINDA NÃO ESTÃO no protótipo e precisam ser decididos com o Carlos.
-// Ficam separados das perguntas 1 a 6 (numeração própria F1, F2...). NÃO implementados.
+// Ficam separados das perguntas numeradas (numeração própria F1, F2...). NÃO implementados.
 const itensFaltando = {
-  F1: { titulo: 'Dono do bem (empresa/CNPJ do grupo)',
-    texto: 'Hoje não há campo dizendo a qual empresa pertence cada imóvel ou bem móvel. Talvez também o percentual de participação.',
-    onde: 'Fichas de imóveis e de bens móveis.', link: '#/imoveis' },
+  F1: { titulo: 'É uma empresa só ou um grupo de empresas?',
+    texto: 'Primeiro saber se existe mais de uma empresa (mais de um CNPJ, um grupo). Se for um grupo, cada imóvel e bem móvel precisaria indicar a empresa dona e, talvez, o percentual de participação. Se for uma empresa só, não precisa desse campo.',
+    onde: 'Fichas de imóveis e de bens móveis (campo "Empresa dona"), só se for um grupo.', link: '#/imoveis' },
   F2: { titulo: 'Valores por ano, no padrão do Imposto de Renda',
     texto: 'A ficha "Bens e Direitos" do IR tem a situação em 31/12 do ano anterior e do ano atual, e benfeitorias que aumentam o valor. Hoje só temos o valor de aquisição.',
     onde: 'Ficha de imóveis (e móveis).', link: '#/imoveis' },
