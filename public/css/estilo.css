@@ -190,7 +190,7 @@ tfoot td { font-weight: 600; background: #f8fafc; }
 .indicador .valor { font-size: 22px; font-weight: 600; margin-top: 4px; }
 .indicador .extra { font-size: 12px; color: var(--cor-texto-suave); margin-top: 2px; }
 a.indicador:hover { text-decoration: none; border-color: #93c5fd; }
-.painel-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.painel-colunas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 @media (max-width: 1100px) { .painel-colunas { grid-template-columns: 1fr; } }
 .barras { display: flex; flex-direction: column; gap: 10px; }
 .barra-linha { display: grid; grid-template-columns: 170px 1fr 30px; gap: 10px; align-items: center; }
@@ -216,7 +216,14 @@ a.indicador:hover { text-decoration: none; border-color: #93c5fd; }
 .lista-confirmados .numero { background: #dcfce7; color: #166534; }
 
 /* Painel: quadro "Atenção" (uma linha por assunto, cor pela prioridade) */
-.cartao-atencao { margin-top: 16px; }
+.cartao-atencao table { font-size: 13px; }
+.cartao-atencao td { vertical-align: top; }
+.detalhe-atencao { font-size: 12px; color: var(--cor-texto-suave); margin-top: 2px; }
+/* "Assunto" fica com a maior parte da largura; as outras colunas ficam justas. */
+.cartao-atencao th, .cartao-atencao td { padding-left: 8px; padding-right: 8px; }
+.cartao-atencao th:nth-child(2), .cartao-atencao td:nth-child(2) { width: 100%; min-width: 150px; }
+.cartao-atencao td:nth-child(4) .texto-suave { font-size: 11px; }
+tr.atencao-em-dia .detalhe-atencao { display: none; }
 .cartao-atencao td:first-child { border-left: 4px solid transparent; }
 tr.atencao-1 td:first-child { border-left-color: #dc2626; }
 tr.atencao-1 { background: #fef2f2; }
