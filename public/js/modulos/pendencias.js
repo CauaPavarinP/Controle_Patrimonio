@@ -6,9 +6,13 @@
 import { esc, selo } from '../util.js';
 import { cabecalho } from '../crud.js';
 
+// Pontos que o Carlos já confirmou (saíram da lista de perguntas).
+const CONFIRMADOS = [
+  { numero: 1, texto: '"Locação (terceiros)" é a empresa alugando um imóvel de outra pessoa: sim. A empresa tem os dois casos.' }
+];
+
 // Onde cada ponto aparece no protótipo (para facilitar mostrar na apresentação).
 const ONDE = {
-  1: ['Contratos de locação (campo "Tipo")', '#/locacoes'],
   2: ['Compra e venda (tipo "Venda"), situação "Vendido" do imóvel e categoria "Venda de imóvel"', '#/compras'],
   3: ['Manutenção (módulo inteiro na versão mais simples)', '#/manutencoes'],
   4: ['Documentos (módulo inteiro como lista simulada)', '#/documentos'],
@@ -27,6 +31,8 @@ export function renderPendencias(ctx, el) {
             <span class="texto-suave">Onde aparece: <a href="${ONDE[n][1]}">${esc(ONDE[n][0])}</a></span></div>
         </li>`).join('')}
       </ul>
+      <p class="texto-suave" style="margin:12px 0 0">✓ Já confirmado${CONFIRMADOS.length > 1 ? 's' : ''}:
+        ${CONFIRMADOS.map((c) => `ponto ${c.numero} – ${esc(c.texto)}`).join(' · ')}</p>
     </div>
 
     <h2 class="titulo-faltando">O que pode estar faltando (para decidir com o Carlos)</h2>

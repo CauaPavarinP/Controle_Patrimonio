@@ -2,7 +2,7 @@
  * MÓDULO: CONTRATOS DE LOCAÇÃO
  *   Proprietário: a empresa é dona do imóvel e aluga para alguém  -> gera ENTRADA.
  *   Terceiros:    a empresa aluga um imóvel de outra pessoa       -> gera SAÍDA.
- * ⚠️ A interpretação de "Terceiros" ainda será confirmada com o Carlos (ponto 1).
+ * ✓ Confirmado com o Carlos: a empresa tem os dois casos (aluga para alguém e aluga de alguém).
  */
 import { fmtMoeda, fmtData, badge, esc, rotuloImovel, diasAte, locacaoVencendo, DIAS_ALERTA_LOCACAO, aluguelAtrasado, selo } from '../util.js';
 import { secaoRelacionada } from '../crud.js';
@@ -44,7 +44,6 @@ export default {
   titulo: 'Contratos de locação',
   singular: 'contrato de locação',
   subtitulo: `Contratos ativos que terminam nos próximos ${DIAS_ALERTA_LOCACAO} dias aparecem destacados.`,
-  selos: [1],
   aceitaLeituraDocumento: true,
 
   rotulo: (r, ctx) => `Locação ${r.tipo === 'Terceiros' ? '(terceiros)' : '(proprietário)'} – ${r.parteNome} – ${imovelDaLocacao(r, ctx).split(' – ')[0]}`,
@@ -54,7 +53,7 @@ export default {
   novo: () => ({ tipo: 'Proprietário', situacao: 'Ativo' }),
 
   campos: () => [
-    { secao: 'Contrato', nome: 'tipo', rotulo: 'Tipo', tipo: 'select', obrigatorio: true, selo: 1,
+    { secao: 'Contrato', nome: 'tipo', rotulo: 'Tipo', tipo: 'select', obrigatorio: true,
       opcoes: [
         { valor: 'Proprietário', rotulo: 'Locação (proprietário) – a empresa aluga para alguém → entrada' },
         { valor: 'Terceiros', rotulo: 'Locação (terceiros) – a empresa aluga de outra pessoa → saída' }

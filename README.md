@@ -128,12 +128,13 @@ Escolhas feitas pela opção mais simples, onde o documento não definia:
 
 ### Pontos a confirmar com o Carlos (selo "⚠ A confirmar" nas telas)
 
-1. "Locação (terceiros)" é a empresa alugando um imóvel de outra pessoa?
 2. A empresa só compra imóveis, ou também vende?
 3. O que controlar na manutenção: só custo, ou também pedidos e prestadores?
 4. Documentos fiscais e contábeis: só guardar, ou gerar relatório para a contabilidade?
 5. Contas de energia e água: quem paga nos imóveis alugados, a empresa ou o inquilino?
 6. Quem vai usar o sistema e o que cada um pode ver?
+
+Já confirmado: **ponto 1**, "Locação (terceiros)" é a empresa alugando um imóvel de outra pessoa (sim, a empresa tem os dois casos). Os outros pontos mantêm o número original.
 
 Mais as decisões da seção anterior, que também precisam do "de acordo" dele.
 

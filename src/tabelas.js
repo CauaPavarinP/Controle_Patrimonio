@@ -66,8 +66,10 @@ const ufs = [
 
 // Pontos "A confirmar" com o Carlos (seção 7 do documento do protótipo).
 // O número é usado pelos selos "A confirmar" espalhados pelas telas.
+// O ponto 1 ("Locação (terceiros)" é a empresa alugando um imóvel de outra pessoa?) foi
+// CONFIRMADO pelo Carlos e saiu da lista. Os outros mantêm o número, porque os textos citam
+// "ponto 2", "ponto 5" etc.
 const pendencias = {
-  1: '"Locação (terceiros)" é a empresa alugando um imóvel de outra pessoa?',
   2: 'A empresa só compra imóveis, ou também vende?',
   3: 'O que controlar na manutenção: só custo, ou também pedidos e prestadores?',
   4: 'Documentos fiscais e contábeis: só guardar, ou gerar relatório para a contabilidade?',
