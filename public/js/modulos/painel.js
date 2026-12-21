@@ -1,7 +1,7 @@
 /**
  * PAINEL INICIAL (DASHBOARD)
- * Visão geral: quantidades, quadro "Atenção" (o que precisa de ação, por prioridade),
- * resultado financeiro do mês, imóveis por situação, contratos vencendo e compras com saldo.
+ * Visão geral: quantidades, resultado financeiro do mês, imóveis por situação ao lado do
+ * quadro "Atenção" (o que precisa de ação, por prioridade), contratos vencendo e compras com saldo.
  */
 import { fmtMoeda, fmtData, fmtMes, badge, esc, rotuloImovel, mesAtual, diasAte, totaisCompra,
   barraProgresso, tabelaHtml, locacaoVencendo, DIAS_ALERTA_LOCACAO, aluguelAtrasado } from '../util.js';
@@ -79,28 +79,31 @@ export function renderPainel(ctx, el) {
         <div class="extra">${moveis.filter((m) => m.situacao === 'Ativo').length} ativos</div></a>
     </div>
 
-    <div class="cartao cartao-atencao">
-      <h2>Atenção</h2>
-      ${tabelaHtml([
-        { rotulo: 'Prioridade', valor: (a) => (a.qtd ? PRIORIDADE[a.prioridade] : badge('Em dia', 'verde')) },
-        { rotulo: 'Assunto', valor: (a) => `<strong>${esc(a.assunto)}</strong>` },
-        { rotulo: 'Qtd.', valor: (a) => `<span class="qtd-atencao">${a.qtd}</span>`, classe: 'num' },
-        { rotulo: 'Detalhe', valor: (a) => a.detalhe },
-        { rotulo: 'Valor', valor: (a) => a.valor || '<span class="texto-suave">—</span>', classe: 'num' },
-        { rotulo: '', valor: (a) => `<a href="${a.href}">Ver →</a>`, classe: 'num' }
-      ], itensAtencao, { href: (a) => a.href, classeLinha: (a) => (a.qtd ? `atencao-${a.prioridade}` : 'atencao-em-dia') })}
-    </div>
-
     <h2 style="margin:18px 0 8px;font-size:16px">Financeiro de ${fmtMes(mes)} <a class="btn btn-pequeno" href="#/lancamentos">Ver lançamentos</a></h2>
     ${indicadoresTotais(doMes, '', ctx.tabelas)}
 
-    <div class="cartao">
-      <h2>Imóveis por situação</h2>
-      <div class="barras">
-        ${porSituacao.map((s) => `<div class="barra-linha">
-          <span>${badge(s.situacao, corSituacaoImovel[s.situacao])}</span>
-          <div class="barra-fundo"><div style="width:${(s.qtd / maior) * 100}%"></div></div>
-          <strong class="num">${s.qtd}</strong></div>`).join('')}
+    <div class="painel-colunas">
+      <div class="cartao">
+        <h2>Imóveis por situação</h2>
+        <div class="barras">
+          ${porSituacao.map((s) => `<div class="barra-linha">
+            <span>${badge(s.situacao, corSituacaoImovel[s.situacao])}</span>
+            <div class="barra-fundo"><div style="width:${(s.qtd / maior) * 100}%"></div></div>
+            <strong class="num">${s.qtd}</strong></div>`).join('')}
+        </div>
+      </div>
+
+      <!-- Quadro "Atenção": metade da largura, ao lado de "Imóveis por situação".
+           O detalhe fica embaixo do assunto (letra menor) para caber sem apertar. -->
+      <div class="cartao cartao-atencao">
+        <h2>Atenção</h2>
+        ${tabelaHtml([
+          { rotulo: 'Prioridade', valor: (a) => (a.qtd ? PRIORIDADE[a.prioridade] : badge('Em dia', 'verde')) },
+          { rotulo: 'Assunto', valor: (a) => `<strong>${esc(a.assunto)}</strong><div class="detalhe-atencao">${a.detalhe}</div>` },
+          { rotulo: 'Qtd.', valor: (a) => `<span class="qtd-atencao">${a.qtd}</span>`, classe: 'num' },
+          { rotulo: 'Valor', valor: (a) => a.valor || '<span class="texto-suave">—</span>', classe: 'num' },
+          { rotulo: '', valor: (a) => `<a href="${a.href}">Ver →</a>`, classe: 'num' }
+        ], itensAtencao, { href: (a) => a.href, classeLinha: (a) => (a.qtd ? `atencao-${a.prioridade}` : 'atencao-em-dia') })}
       </div>
     </div>
 
