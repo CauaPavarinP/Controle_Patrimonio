@@ -201,7 +201,8 @@
       "dataAquisicao": "2021-08-10",
       "valorAquisicao": 128000,
       "situacao": "Ativo",
-      "observacoes": ""
+      "observacoes": "",
+      "tipoVeiculo": "Carro"
     },
     {
       "id": 2,
@@ -215,7 +216,8 @@
       "dataAquisicao": "2019-10-03",
       "valorAquisicao": 155000,
       "situacao": "Ativo",
-      "observacoes": "Usada nas visitas aos imóveis e na área rural."
+      "observacoes": "Usada nas visitas aos imóveis e na área rural.",
+      "tipoVeiculo": "Carro"
     },
     {
       "id": 3,
@@ -229,7 +231,8 @@
       "dataAquisicao": "2022-02-15",
       "valorAquisicao": 14500,
       "situacao": "Ativo",
-      "observacoes": ""
+      "observacoes": "",
+      "tipoVeiculo": "Moto"
     },
     {
       "id": 4,
@@ -243,25 +246,8 @@
       "dataAquisicao": "2015-06-01",
       "valorAquisicao": 145000,
       "situacao": "Vendido",
-      "observacoes": "Vendido em 03/2025."
-    },
-    {
-      "id": 5,
-      "codigo": "06",
-      "descricao": "Gerador de energia a diesel 50 kVA",
-      "dataAquisicao": "2023-04-12",
-      "valorAquisicao": 42000,
-      "situacao": "Ativo",
-      "observacoes": "Fica no galpão de Paiçandu."
-    },
-    {
-      "id": 6,
-      "codigo": "06",
-      "descricao": "Mobiliário e equipamentos do escritório (Sala 803)",
-      "dataAquisicao": "2021-08-01",
-      "valorAquisicao": 35000,
-      "situacao": "Ativo",
-      "observacoes": ""
+      "observacoes": "Vendido em 03/2025.",
+      "tipoVeiculo": "Caminhão"
     }
   ],
   "locacoes": [
@@ -835,9 +821,12 @@
       "imovelId": 1,
       "data": "2026-11-05",
       "descricao": "Troca do chuveiro e revisão elétrica do banheiro",
-      "prestador": "Elétrica Silva (fictício)",
+      "prestador": null,
       "valor": 480,
-      "situacao": "Concluída"
+      "situacao": "Concluída",
+      "modo": "Registro simples",
+      "prestadorContato": null,
+      "dataConclusao": "2026-11-05"
     },
     {
       "id": 2,
@@ -846,7 +835,10 @@
       "descricao": "Pintura externa da fachada",
       "prestador": "Pinturas Bom Acabamento (fictício)",
       "valor": 6800,
-      "situacao": "Pendente"
+      "situacao": "Pendente",
+      "modo": "Acompanhar serviço",
+      "prestadorContato": "(44) 99811-2020",
+      "dataConclusao": null
     },
     {
       "id": 3,
@@ -855,16 +847,22 @@
       "descricao": "Reparo de calhas e do telhado do galpão",
       "prestador": "Telhados Sul (fictício)",
       "valor": 12400,
-      "situacao": "Concluída"
+      "situacao": "Concluída",
+      "modo": "Acompanhar serviço",
+      "prestadorContato": "(44) 3000-8181",
+      "dataConclusao": "2026-10-25"
     },
     {
       "id": 4,
       "imovelId": 8,
       "data": "2026-12-10",
       "descricao": "Manutenção preventiva do elevador",
-      "prestador": "Elevadores Exemplo Ltda",
+      "prestador": null,
       "valor": 1350,
-      "situacao": "Concluída"
+      "situacao": "Concluída",
+      "modo": "Registro simples",
+      "prestadorContato": null,
+      "dataConclusao": "2026-12-10"
     },
     {
       "id": 5,
@@ -873,16 +871,22 @@
       "descricao": "Instalação de ar-condicionado na Sala 803",
       "prestador": "Climatiza Exemplo",
       "valor": 3900,
-      "situacao": "Pendente"
+      "situacao": "Em andamento",
+      "modo": "Acompanhar serviço",
+      "prestadorContato": "(44) 99822-3030",
+      "dataConclusao": null
     },
     {
       "id": 6,
       "imovelId": 4,
       "data": "2026-09-12",
       "descricao": "Conserto de cerca e porteira",
-      "prestador": "Cercas Valdir (fictício)",
+      "prestador": null,
       "valor": 2150,
-      "situacao": "Concluída"
+      "situacao": "Concluída",
+      "modo": "Registro simples",
+      "prestadorContato": null,
+      "dataConclusao": "2026-09-12"
     }
   ],
   "lancamentos": [

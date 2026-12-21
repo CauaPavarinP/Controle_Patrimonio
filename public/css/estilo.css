@@ -213,3 +213,4 @@ a.indicador:hover { text-decoration: none; border-color: #93c5fd; }
 /* Seção "O que pode estar faltando" (itens F1, F2...) */
 .titulo-faltando { font-size: 18px; margin: 26px 0 4px; }
 .lista-faltando .numero { border-radius: 8px; width: 40px; background: #eef2ff; color: #3730a3; }
+.lista-confirmados .numero { background: #dcfce7; color: #166534; }

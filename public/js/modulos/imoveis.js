@@ -4,6 +4,7 @@
  */
 import { fmtMoeda, fmtData, fmtArea, rotuloImovel, badge, esc, selo, totaisCompra, barraProgresso, classificarLancamentos } from '../util.js';
 import { secaoRelacionada } from '../crud.js';
+import { badgeSituacaoManutencao } from './manutencoes.js';
 
 // Tipos em que "área construída" não faz sentido (só existe terreno).
 const SEM_AREA_CONSTRUIDA = ['13', '14']; // 13 Terreno, 14 Terra nua
@@ -158,13 +159,13 @@ export default {
       })}
       ${secaoRelacionada({
         titulo: 'Manutenções', colecao: 'manutencoes', registros: rel.manutencoes,
-        linkNovo: `#/manutencoes/novo?imovelId=${r.id}`, seloHtml: selo(3, ctx.tabelas),
+        linkNovo: `#/manutencoes/novo?imovelId=${r.id}`,
         colunas: [
           { rotulo: 'Data', valor: (m) => fmtData(m.data) },
           { rotulo: 'Descrição', valor: (m) => esc(m.descricao) },
           { rotulo: 'Prestador', valor: (m) => esc(m.prestador || '—') },
           { rotulo: 'Valor', valor: (m) => fmtMoeda(m.valor), classe: 'num' },
-          { rotulo: 'Situação', valor: (m) => badge(m.situacao, m.situacao === 'Concluída' ? 'verde' : 'amarelo') }
+          { rotulo: 'Situação', valor: (m) => badgeSituacaoManutencao(m.situacao) }
         ]
       })}
       ${secaoRelacionada({
@@ -183,7 +184,7 @@ export default {
       })}
       ${secaoRelacionada({
         titulo: 'Documentos', colecao: 'documentos', registros: rel.documentos,
-        linkNovo: `#/documentos/novo?vinculoTipo=imoveis&vinculoId=${r.id}`, seloHtml: selo(4, ctx.tabelas),
+        linkNovo: `#/documentos/novo?vinculoTipo=imoveis&vinculoId=${r.id}`,
         colunas: [
           { rotulo: 'Documento', valor: (d) => esc(d.nome) },
           { rotulo: 'Tipo', valor: (d) => esc(d.tipo) },

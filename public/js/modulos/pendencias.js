@@ -6,14 +6,14 @@
 import { esc, selo } from '../util.js';
 import { cabecalho } from '../crud.js';
 
+// Os pontos já confirmados pelo Carlos ficam em src/tabelas.js (lista "confirmados").
+
 // Onde cada ponto aparece no protótipo (para facilitar mostrar na apresentação).
 const ONDE = {
-  1: ['Contratos de locação (campo "Tipo")', '#/locacoes'],
   2: ['Compra e venda (tipo "Venda"), situação "Vendido" do imóvel e categoria "Venda de imóvel"', '#/compras'],
-  3: ['Manutenção (módulo inteiro na versão mais simples)', '#/manutencoes'],
-  4: ['Documentos (módulo inteiro como lista simulada)', '#/documentos'],
   5: ['Financeiro (categorias Energia e Água) e resumo por imóvel', '#/resumo-imoveis'],
-  6: ['Sistema todo: o protótipo não tem login nem permissões', '#/painel']
+  6: ['Sistema todo: o protótipo não tem login nem permissões', '#/painel'],
+  7: ['Financeiro: hoje há a visão geral com filtro por categoria e por imóvel, e o resumo por imóvel', '#/lancamentos']
 };
 
 export function renderPendencias(ctx, el) {
@@ -25,6 +25,16 @@ export function renderPendencias(ctx, el) {
           <span class="numero">${n}</span>
           <div><strong>${esc(pergunta)}</strong><br>
             <span class="texto-suave">Onde aparece: <a href="${ONDE[n][1]}">${esc(ONDE[n][0])}</a></span></div>
+        </li>`).join('')}
+      </ul>
+    </div>
+
+    <h2 class="titulo-faltando">✓ Já confirmado com o Carlos</h2>
+    <div class="cartao">
+      <ul class="lista-pendencias lista-confirmados">
+        ${ctx.tabelas.confirmados.map((c) => `<li>
+          <span class="numero">✓</span>
+          <div><strong>${/^\d+$/.test(c.numero) ? `Ponto ${esc(c.numero)}` : esc(c.numero)}</strong><br>${esc(c.texto)}</div>
         </li>`).join('')}
       </ul>
     </div>

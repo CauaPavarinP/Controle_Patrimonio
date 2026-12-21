@@ -23,16 +23,16 @@ const grupoImoveis = [
   { codigo: '19', nome: 'Outros bens imóveis' }
 ];
 
-// Grupo 02 – Bens Móveis.
-// ⚠️ Lista montada de memória (não conferida na tabela oficial). Conferir no programa do IRPF.
+// Grupo 02 – Bens Móveis. ✓ Confirmado com o Carlos: por enquanto só VEÍCULOS
+// (código 01 – Veículo automotor terrestre). Os outros códigos do grupo não entram.
 const grupoMoveis = [
-  { codigo: '01', nome: 'Veículo automotor terrestre: caminhão, automóvel, moto etc.' },
-  { codigo: '02', nome: 'Aeronave' },
-  { codigo: '03', nome: 'Embarcação' },
-  { codigo: '04', nome: 'Bem relacionado com o exercício de atividade autônoma' },
-  { codigo: '05', nome: 'Joia, quadro, objeto de arte, de coleção, antiguidade etc.' },
-  { codigo: '06', nome: 'Outros bens móveis' }
+  { codigo: '01', nome: 'Veículo automotor terrestre: caminhão, automóvel, moto etc.' }
 ];
+const tiposVeiculo = ['Carro', 'Moto', 'Caminhão', 'Outro'];
+
+// Manutenção. ✓ Confirmado com o Carlos: o sistema tem as duas formas de registro.
+const modosManutencao = ['Registro simples', 'Acompanhar serviço'];
+const situacoesManutencao = ['Pendente', 'Em andamento', 'Concluída'];
 
 // "Locado a inquilino" = a empresa é a LOCADORA (aluga o imóvel PARA alguém).
 // Antes era "Alugado para terceiros", o que confundia com o tipo de locação "Terceiros"
@@ -66,14 +66,22 @@ const ufs = [
 
 // Pontos "A confirmar" com o Carlos (seção 7 do documento do protótipo).
 // O número é usado pelos selos "A confirmar" espalhados pelas telas.
+// Os pontos já CONFIRMADOS pelo Carlos saem desta lista e vão para "confirmados" (abaixo).
+// Os números não mudam, porque os textos citam "ponto 2", "ponto 5" etc.
 const pendencias = {
-  1: '"Locação (terceiros)" é a empresa alugando um imóvel de outra pessoa?',
   2: 'A empresa só compra imóveis, ou também vende?',
-  3: 'O que controlar na manutenção: só custo, ou também pedidos e prestadores?',
-  4: 'Documentos fiscais e contábeis: só guardar, ou gerar relatório para a contabilidade?',
   5: 'Contas de energia e água: quem paga nos imóveis alugados, a empresa ou o inquilino?',
-  6: 'Quem vai usar o sistema e o que cada um pode ver?'
+  6: 'Quem vai usar o sistema e o que cada um pode ver?',
+  7: 'Despesas: o Carlos quer uma visão geral, "mas podendo validar por conta". O que é "por conta": por tipo de despesa (luz, água), por imóvel ou por conta bancária?'
 };
+
+// Respostas já dadas pelo Carlos (aparecem como "Já confirmado" na tela de pendências).
+const confirmados = [
+  { numero: '1', texto: '"Locação (terceiros)" é a empresa alugando um imóvel de outra pessoa: sim. A empresa tem os dois casos (aluga para alguém e aluga de alguém).' },
+  { numero: '3', texto: 'Manutenção: o sistema tem as duas opções, "Registro simples" (o que foi feito e quanto custou) e "Acompanhar serviço" (prestador, situação e datas).' },
+  { numero: '4', texto: 'Documentos fiscais e contábeis: só para controle e para guardar a informação. Não precisa de relatório para a contabilidade.' },
+  { numero: 'Bens móveis', texto: 'Só carros e veículos (Grupo 02, código 01). Por isso o item F6 (aeronave e embarcação) foi descartado.' }
+];
 
 // Como cada categoria entra nos resumos financeiros.
 // Só "receita" e "despesa" formam o RESULTADO OPERACIONAL.
@@ -105,9 +113,6 @@ const itensFaltando = {
   F5: { titulo: 'Dados da venda de bem móvel',
     texto: 'Ao marcar "Vendido", não há data, valor nem comprador.',
     onde: 'Ficha de bens móveis.', link: '#/moveis' },
-  F6: { titulo: 'Campos de aeronave e embarcação',
-    texto: 'Os códigos 02 e 03 só têm descrição. Faltam os dados de registro de cada um.',
-    onde: 'Ficha de bens móveis.', link: '#/moveis/novo' },
   F7: { titulo: 'Documentos de bens móveis',
     texto: '"Ligado a" não tem a opção "Bem móvel", e falta o tipo de documento CRLV.',
     onde: 'Documentos.', link: '#/documentos/novo' },
@@ -125,12 +130,16 @@ const itensFaltando = {
 module.exports = {
   grupoImoveis,
   grupoMoveis,
+  tiposVeiculo,
+  modosManutencao,
+  situacoesManutencao,
   situacoesImovel,
   situacoesEscritura,
   categoriasFinanceiro,
   tiposDocumento,
   ufs,
   pendencias,
+  confirmados,
   grupoCategoria,
   itensFaltando
 };

@@ -41,6 +41,8 @@ function lerArquivo() {
   for (const c of COLECOES) dados[c] = dados[c] || [];
   // Arquivo criado antes da troca do nome da situação: converte na leitura.
   for (const im of dados.imoveis) if (im.situacao === 'Alugado para terceiros') im.situacao = 'Locado a inquilino';
+  // Manutenções criadas antes das duas formas de registro: viram "Acompanhar serviço" (tinham prestador e situação).
+  for (const m of dados.manutencoes) if (!m.modo) m.modo = 'Acompanhar serviço';
   return dados;
 }
 
