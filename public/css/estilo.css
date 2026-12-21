@@ -214,3 +214,16 @@ a.indicador:hover { text-decoration: none; border-color: #93c5fd; }
 .titulo-faltando { font-size: 18px; margin: 26px 0 4px; }
 .lista-faltando .numero { border-radius: 8px; width: 40px; background: #eef2ff; color: #3730a3; }
 .lista-confirmados .numero { background: #dcfce7; color: #166534; }
+
+/* Painel: quadro "Atenção" (uma linha por assunto, cor pela prioridade) */
+.cartao-atencao { margin-top: 16px; }
+.cartao-atencao td:first-child { border-left: 4px solid transparent; }
+tr.atencao-1 td:first-child { border-left-color: #dc2626; }
+tr.atencao-1 { background: #fef2f2; }
+tr.atencao-2 td:first-child { border-left-color: #f59e0b; }
+tr.atencao-3 td:first-child { border-left-color: #3b82f6; }
+tr.atencao-4 td:first-child { border-left-color: #9ca3af; }
+tr.atencao-em-dia { color: var(--cor-texto-suave); }
+tr.atencao-em-dia td:first-child { border-left-color: #22c55e; }
+.qtd-atencao { font-size: 18px; font-weight: 700; }
+tr.atencao-em-dia .qtd-atencao { font-size: 14px; font-weight: 400; }
