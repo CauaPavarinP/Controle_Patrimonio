@@ -25,7 +25,8 @@
  *   Campos de valor (R$) obrigatórios também precisam ser maiores que zero.
  * Outras opções do módulo: feminino (textos "Nova", "salva", "excluída"), validar(r, ctx) -> [erros],
  *   aposSalvar(salvo, original, ctx) -> endereço para onde ir depois de salvar (ou nada),
- *   aoMontarDetalhe(el, r, ctx) -> liga os botões próprios do módulo na tela de detalhe.
+ *   aoMontarDetalhe(el, r, ctx) -> liga os botões próprios do módulo na tela de detalhe,
+ *   antesDeSalvar(registro, ctx) -> campos calculados que entram no registro (ex.: situação automática).
  */
 import { api } from './api.js';
 import {
@@ -486,6 +487,9 @@ export function renderFormulario(def, ctx, el, id, parametros) {
       } else if (vazio(valor)) valor = null;
       registro[c.nome] = valor;
     }
+
+    // Campos calculados pelo módulo (ex.: registro simples de manutenção já entra como "Concluída").
+    if (def.antesDeSalvar) Object.assign(registro, def.antesDeSalvar(registro, ctx) || {});
 
     // 5) Envia para o servidor.
     try {

@@ -71,7 +71,7 @@ export default {
   singular: 'lançamento',
   subtitulo: 'Lançamento manual do que foi pago e recebido. No futuro, os comprovantes serão lidos por IA.',
   aceitaLeituraDocumento: true,
-  selos: [5],
+  selos: [5, 7], // 5: energia/água · 7: o que é "validar por conta"
   abas,
 
   rotulo: (r) => `${r.descricao} (${fmtData(r.data)})`,
@@ -192,7 +192,7 @@ export function renderResumoImoveis(ctx, el) {
     const total = linha(null, 'Total', lancamentos);
 
     el.innerHTML = `
-      ${cabecalho({ titulo: 'Financeiro – resumo por imóvel', subtitulo: 'Quanto cada imóvel rendeu e custou no período.', selos: [5], ctx,
+      ${cabecalho({ titulo: 'Financeiro – resumo por imóvel', subtitulo: 'Quanto cada imóvel rendeu e custou no período.', selos: [5, 7], ctx,
         acoes: '<a class="btn btn-primario" href="#/lancamentos/novo">+ Novo lançamento</a>' })}
       ${abas('resumo')}
       <div class="filtros">

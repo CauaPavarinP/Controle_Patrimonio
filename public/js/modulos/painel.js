@@ -24,7 +24,9 @@ export function renderPainel(ctx, el) {
   const vencendo = locacoes.filter(locacaoVencendo).sort((a, b) => a.dataFim.localeCompare(b.dataFim));
   const comSaldo = compras.filter((c) => totaisCompra(c).falta > 0);
   const totalAPagar = comSaldo.filter((c) => c.tipo === 'Compra').reduce((s, c) => s + totaisCompra(c).falta, 0);
-  const manutPendentes = manutencoes.filter((m) => m.situacao === 'Pendente').length;
+  const manutAbertas = manutencoes.filter((m) => m.situacao !== 'Concluída');
+  const manutPendentes = manutAbertas.filter((m) => m.situacao === 'Pendente').length;
+  const manutAndamento = manutAbertas.length - manutPendentes;
   // Aluguel do mês: vencido e sem lançamento (regra em util.js -> aluguelAtrasado).
   const atrasados = locacoes.map((l) => ({ l, atraso: aluguelAtrasado(l, lancamentos) })).filter((x) => x.atraso);
   const aReceber = atrasados.filter((x) => x.atraso.aReceber);
@@ -66,7 +68,8 @@ export function renderPainel(ctx, el) {
           <li><a href="#/locacoes">${vencendo.length} contrato(s) de locação</a> vencendo em até ${DIAS_ALERTA_LOCACAO} dias</li>
           <li><a href="#/compras">${comSaldo.length} contrato(s) de compra e venda</a> com saldo em aberto
             (${fmtMoeda(totalAPagar)} a pagar em compras)</li>
-          <li><a href="#/manutencoes">${manutPendentes} manutenção(ões)</a> pendente(s)</li>
+          <li><a href="#/manutencoes?situacao=aberto">${manutAbertas.length} manutenção(ões) em aberto</a>
+            (${manutPendentes} pendente(s), ${manutAndamento} em andamento)</li>
           <li><a href="#/pendencias">${qtdPerguntas} perguntas + ${qtdItens} itens</a> a decidir com o Carlos</li>
         </ul>
       </div>

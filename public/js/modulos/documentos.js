@@ -1,7 +1,7 @@
 /**
  * MÓDULO: DOCUMENTOS (lista simulada — sem upload real de arquivos)
- * ⚠️ A confirmar com o Carlos (ponto 4): o sistema só guarda os documentos,
- *    ou também gera relatórios para a contabilidade?
+ * ✓ Confirmado com o Carlos: documentos fiscais e contábeis são só para controle e para
+ *   guardar a informação. Não precisa gerar relatório para a contabilidade.
  */
 import { fmtData, badge, esc } from '../util.js';
 
@@ -26,7 +26,6 @@ export default {
   titulo: 'Documentos',
   singular: 'documento',
   subtitulo: 'Lista simulada: no protótipo não há envio nem armazenamento real de arquivos.',
-  selos: [4],
 
   rotulo: (r) => r.nome,
   busca: (r, ctx) => [r.nome, r.tipo, r.vinculoTipo ? ctx.rotuloDe(r.vinculoTipo, ctx.porId(r.vinculoTipo, r.vinculoId)) : ''].join(' '),

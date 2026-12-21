@@ -42,11 +42,11 @@ npm run restaurar
 |---|---|
 | **Painel** | Quantidade de imóveis e bens móveis, imóveis por situação, locações vencendo em 60 dias, compras com saldo a pagar e entradas/saídas/saldo do mês. |
 | **Bens imóveis** | Ficha baseada em "Bens e Direitos" do IR (Grupo 01). Campos mudam conforme Urbano/Rural, registro em cartório e tipo do imóvel. O detalhe mostra **tudo ligado ao imóvel**: contratos, manutenções, lançamentos (com resultado) e documentos. |
-| **Bens móveis** | Grupo 02. Marca, modelo, ano, placa e RENAVAM aparecem só para o código 01 (veículo). |
+| **Bens móveis** | Só veículos (Grupo 02, código 01): tipo (carro, moto, caminhão, outro), marca, modelo, ano, placa, RENAVAM, aquisição e situação. |
 | **Locação** | Proprietário (gera entrada) e Terceiros (gera saída). Contratos que vencem em até 60 dias ficam destacados. |
 | **Compra e venda** | Contrato particular antes da escritura: entrada, parcelas (gerador automático de parcelas mensais), marcação de parcelas pagas, quanto já foi pago e quanto falta. |
 | **Financeiro** | Lançamentos de entrada e saída com filtros (mês, tipo, categoria e imóvel), resumo do mês e **resumo por imóvel** (receita, despesas e resultado). |
-| **Manutenção** | Versão simples: imóvel, data, descrição, prestador, valor e situação. |
+| **Manutenção** | Duas formas, escolhidas no início: **Registro simples** (imóvel, data, descrição e valor; já entra como concluída) e **Acompanhar serviço** (prestador, contato, situação Pendente/Em andamento/Concluída e datas de abertura e conclusão). Em aberto ficam destacadas. |
 | **Documentos** | Lista simulada (sem upload real) com vínculo a imóvel, contrato ou lançamento. |
 | **Pontos a confirmar** | As perguntas em aberto com o Carlos e onde cada uma aparece. |
 
@@ -116,7 +116,7 @@ Escolhas feitas pela opção mais simples, onde o documento não definia:
 4. **O sistema não cria cobranças mensais de aluguel previstas:** o financeiro registra só o que foi efetivamente pago ou recebido.
 5. **Entrada da compra conta como paga** quando a data dela já chegou (ou não foi informada).
 6. **Vínculo do imóvel com o contrato de compra e venda** fica guardado só no contrato (para não repetir a informação). O imóvel mostra o contrato no detalhe.
-7. **Bens móveis:** todos os códigos do Grupo 02 estão disponíveis; os campos de veículo aparecem só no código 01.
+7. **Bens móveis:** só veículos (código 01 do Grupo 02), confirmado com o Carlos.
 8. **Documentos:** cada documento tem **um** vínculo (imóvel, contrato de locação, contrato de compra e venda ou lançamento).
 9. **Exclusão:** antes de excluir, o sistema avisa o que está ligado ao registro. Os registros ligados continuam existindo, só perdem o vínculo.
 10. **Nome do sistema:** "Gestão Patrimonial" (genérico, até definir o nome da empresa).
@@ -129,12 +129,16 @@ Escolhas feitas pela opção mais simples, onde o documento não definia:
 ### Pontos a confirmar com o Carlos (selo "⚠ A confirmar" nas telas)
 
 2. A empresa só compra imóveis, ou também vende?
-3. O que controlar na manutenção: só custo, ou também pedidos e prestadores?
-4. Documentos fiscais e contábeis: só guardar, ou gerar relatório para a contabilidade?
 5. Contas de energia e água: quem paga nos imóveis alugados, a empresa ou o inquilino?
 6. Quem vai usar o sistema e o que cada um pode ver?
+7. Despesas: o Carlos quer uma visão geral, "mas podendo validar por conta". O que é "por conta": por tipo de despesa, por imóvel ou por conta bancária? (Hoje: visão geral com filtro por categoria e por imóvel.)
 
-Já confirmado: **ponto 1**, "Locação (terceiros)" é a empresa alugando um imóvel de outra pessoa (sim, a empresa tem os dois casos). Os outros pontos mantêm o número original.
+**Já confirmado com o Carlos** (os outros pontos mantêm o número original):
+
+- **Ponto 1:** "Locação (terceiros)" é a empresa alugando um imóvel de outra pessoa. A empresa tem os dois casos.
+- **Ponto 3:** a manutenção tem as duas opções, registro simples e acompanhamento do serviço.
+- **Ponto 4:** documentos fiscais e contábeis são só para controle e guarda. Não precisa de relatório.
+- **Bens móveis:** só carros e veículos. Por isso o item F6 (aeronave e embarcação) foi descartado.
 
 Mais as decisões da seção anterior, que também precisam do "de acordo" dele.
 
@@ -149,7 +153,6 @@ Itens que **ainda não estão no protótipo** (não implementados). Ficam na tel
 | F3 | Modelo de escritura (aguardando Carlos/Jessica) | Ficha de imóveis e "Preencher a partir de um documento" |
 | F4 | Bens móveis ligados ao Financeiro, Manutenção e Documentos (IPVA, seguro, revisão) | Detalhe do bem móvel e demais módulos |
 | F5 | Dados da venda de bem móvel (data, valor, comprador) | Ficha de bens móveis |
-| F6 | Campos de aeronave e embarcação (códigos 02 e 03) | Ficha de bens móveis |
 | F7 | Documentos de bens móveis ("Bem móvel" em "Ligado a" e tipo CRLV) | Documentos |
 | F8 | Categorias ITR, IPVA, seguro, licenciamento, ITBI, escritura/cartório | Categorias de lançamento |
 | F9 | Garantia da locação e aviso de reajuste | Contratos de locação e Painel |
@@ -179,5 +182,5 @@ Itens que **ainda não estão no protótipo** (não implementados). Ficam na tel
 3. **Login e permissões**, conforme a resposta do ponto 6.
 4. **Upload de documentos** (armazenamento em nuvem) ligado ao cadastro de Documentos.
 5. **Leitura de documentos por IA:** enviar escritura/contrato/comprovante e preencher o formulário com o que for encontrado, usando o ponto de extensão já preparado.
-6. **Relatórios** (por imóvel, por período, para a contabilidade), conforme a resposta do ponto 4.
+6. **Relatórios** (por imóvel, por período). Relatório para a contabilidade não é necessário (ponto 4 confirmado).
 7. **Publicação** em um servidor com backup automático.
